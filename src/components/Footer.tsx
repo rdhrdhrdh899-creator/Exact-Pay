@@ -1,11 +1,12 @@
-import { Shield, Sparkles, Github, Twitter, Linkedin, Activity, Heart, Crown } from 'lucide-react';
+import { Shield, Sparkles, Github, Twitter, Linkedin, Activity, Heart, Crown, Lock } from 'lucide-react';
 
 interface FooterProps {
   onOpenSupport: () => void;
   onOpenPro: () => void;
+  onOpenAdmin: () => void;
 }
 
-export default function Footer({ onOpenSupport, onOpenPro }: FooterProps) {
+export default function Footer({ onOpenSupport, onOpenPro, onOpenAdmin }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   // Scroll smoothly to any page section by ID
@@ -79,7 +80,7 @@ export default function Footer({ onOpenSupport, onOpenPro }: FooterProps) {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold transition-all duration-300 cursor-pointer"
               >
                 <Heart className="w-3.5 h-3.5 fill-current" />
-                <span>Support Exact Pay (PayU)</span>
+                <span>Support Exact Pay (UPI)</span>
               </button>
               <button
                 type="button"
@@ -130,6 +131,12 @@ export default function Footer({ onOpenSupport, onOpenPro }: FooterProps) {
                   <button onClick={() => scrollToSection('faq')} className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1 group">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500 transition-all duration-300" />
                     <span>Help & FAQs</span>
+                  </button>
+                </li>
+                <li>
+                  <button onClick={onOpenAdmin} className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-slate-500">
+                    <Lock className="w-3 h-3" />
+                    <span>Admin Panel</span>
                   </button>
                 </li>
               </ul>

@@ -31,28 +31,31 @@ export interface QRTheme {
   isPro?: boolean;
 }
 
-export type PayUPurpose = 'pro' | 'support';
+export type PaymentPurpose = 'pro' | 'support';
 
-export interface PayUConfig {
-  configured: boolean;
-  mode: 'test' | 'live';
+export type PaymentStatus = 'pending' | 'approved' | 'rejected';
+
+export interface MerchantConfig {
+  upiId: string;
+  payeeName: string;
   proPriceInr: number;
-  minSupportInr: number;
-  maxSupportInr: number;
+  updatedAt?: unknown;
 }
 
-export interface PayUReceipt {
-  txnid: string;
-  purpose: PayUPurpose;
-  amount: string;
-  productinfo: string;
-  firstname: string;
-  status: 'pending' | 'success' | 'failure' | 'tampered';
-  verified: boolean;
-  mihpayid?: string;
-  mode?: string;
-  bankRefNum?: string;
-  errorMessage?: string;
-  completedAt?: number;
-  proToken?: string;
+export interface UtrStatusRecord {
+  utr: string;
+  requestCode: string;
+  purpose: PaymentPurpose;
+  amount: number;
+  status: PaymentStatus;
+  rejectionReason: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface PaymentRequestRecord extends UtrStatusRecord {
+  payerName: string;
+  contact: string;
+  upiIdPaidTo: string;
+  reviewedBy: string;
 }

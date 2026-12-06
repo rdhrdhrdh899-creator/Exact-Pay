@@ -322,7 +322,7 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
                     }
                     setSelectedThemeId(theme.id);
                   }}
-                  title={isLocked ? `${theme.name} (Pro — Unlock via PayU)` : theme.name}
+                  title={isLocked ? `${theme.name} (Pro — Unlock via UPI)` : theme.name}
                   className={`w-9 h-9 rounded-full cursor-pointer relative flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 focus:outline-none ${
                     theme.id === 'minimal'
                       ? 'bg-slate-200 border border-slate-400 dark:bg-slate-800'
@@ -405,7 +405,7 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
                       Add Your Shop Logo & 2x HD Print Standee
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Unlock Pro Themes + Watermark-Free PNG via PayU
+                      Unlock Pro Themes + Watermark-Free PNG via Direct UPI
                     </p>
                   </div>
                 </div>

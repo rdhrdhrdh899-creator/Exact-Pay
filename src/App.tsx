@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { TabType, PaymentData, PayUConfig, PayUPurpose, PayUReceipt } from './types';
+import { useState, useEffect, useCallback } from 'react';
+import { TabType, PaymentData, MerchantConfig, UtrStatusRecord } from './types';
 import ThemeToggle from './components/ThemeToggle';
 import Marquee from './components/Marquee';
 import GeneratorForm from './components/GeneratorForm';
@@ -8,8 +8,14 @@ import WhyExactPay from './components/WhyExactPay';
 import HowToGenerate from './components/HowToGenerate';
 import FaqAccordion from './components/FaqAccordion';
 import Footer from './components/Footer';
-import PayUCheckoutModal from './components/PayUCheckoutModal';
-import PaymentReceiptModal from './components/PaymentReceiptModal';
+import UpiPaymentModal, { ModalTab } from './components/UpiPaymentModal';
+import AdminDashboard from './components/AdminDashboard';
+import {
+  DEFAULT_MERCHANT_CONFIG,
+  UTR_REGEX,
+  checkUtrStatus,
+  fetchMerchantConfig,
+} from './services/paymentService';
 import { 
   ShieldCheck, 
   Menu, 
@@ -18,7 +24,18 @@ import {
   Heart
 } from 'lucide-react';
 
+const LAST_UTR_STORAGE_KEY = 'exactpay_last_utr';
+
+function isAdminPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.location.pathname.replace(/\/+$/, '') === '/admin' ||
+    window.location.hash === '#admin'
+  );
+}
+
 export default function App() {
+  const [adminView, setAdminView] = useState<boolean>(() => isAdminPath());
   const [activeTab, setActiveTab] = useState<TabType>('upi');
   const [formData, setFormData] = useState<PaymentData>({
     upiId: '',
@@ -33,59 +50,84 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // PayU Payment & Pro State (verified strictly server-side)
-  const [payuConfig, setPayuConfig] = useState<PayUConfig | null>(null);
+  // Merchant UPI Config & Firestore-Verified Pro State
+  const [merchantConfig, setMerchantConfig] = useState<MerchantConfig>(DEFAULT_MERCHANT_CONFIG);
   const [isPro, setIsPro] = useState(false);
-  const [payuModalOpen, setPayuModalOpen] = useState(false);
-  const [payuModalPurpose, setPayuModalPurpose] = useState<PayUPurpose>('pro');
-  const [paymentReceipt, setPaymentReceipt] = useState<PayUReceipt | null>(null);
+  const [trackedUtr, setTrackedUtr] = useState<string>(() => {
+    try {
+      const saved = window.localStorage.getItem(LAST_UTR_STORAGE_KEY) || '';
+      return UTR_REGEX.test(saved) ? saved : '';
+    } catch {
+      return '';
+    }
+  });
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [paymentModalTab, setPaymentModalTab] = useState<ModalTab>('pro');
 
-  const openPayUModal = (purpose: PayUPurpose) => {
-    setPayuModalPurpose(purpose);
-    setPayuModalOpen(true);
+  const openPaymentModal = (tab: ModalTab) => {
+    setPaymentModalTab(tab);
+    setPaymentModalOpen(true);
   };
 
-  // Fetch public PayU config & handle PayU return redirect verification
-  useEffect(() => {
-    fetch('/api/payu/config')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((cfg: PayUConfig | null) => {
-        if (cfg) setPayuConfig(cfg);
-      })
-      .catch(() => {
-        // Ignore config check error offline
-      });
+  const navigateToAdmin = () => {
+    window.history.pushState({}, '', '/admin');
+    setAdminView(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    const params = new URLSearchParams(window.location.search);
-    const txnid = params.get('payu_txnid');
-    const payuStatus = params.get('payu_status');
+  const exitAdmin = () => {
+    window.history.pushState({}, '', '/');
+    setAdminView(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-    if (txnid || payuStatus) {
-      // Clean URL query params immediately
-      window.history.replaceState({}, '', window.location.pathname);
-
-      if (txnid) {
-        fetch(`/api/payu/status/${encodeURIComponent(txnid)}`)
-          .then((res) => (res.ok ? res.json() : null))
-          .then(async (receipt: PayUReceipt | null) => {
-            if (!receipt) return;
-            setPaymentReceipt(receipt);
-            if (receipt.verified && receipt.status === 'success' && receipt.purpose === 'pro' && receipt.proToken) {
-              // Double-verify signed Pro token via server endpoint
-              const verifyRes = await fetch('/api/pro/verify', {
-                headers: { Authorization: `Bearer ${receipt.proToken}` },
-              });
-              if (verifyRes.ok) {
-                setIsPro(true);
-              }
-            }
-          })
-          .catch(() => {
-            // Failed to fetch receipt
-          });
-      }
+  const handleUtrTracked = useCallback((utr: string) => {
+    if (!UTR_REGEX.test(utr)) return;
+    setTrackedUtr(utr);
+    try {
+      window.localStorage.setItem(LAST_UTR_STORAGE_KEY, utr);
+    } catch {
+      // Storage unavailable
     }
   }, []);
+
+  const handleProApproved = useCallback((record: UtrStatusRecord) => {
+    if (record.status === 'approved' && record.purpose === 'pro') {
+      setIsPro(true);
+    }
+  }, []);
+
+  // Listen to browser back/forward for /admin SPA route
+  useEffect(() => {
+    const onPopState = () => setAdminView(isAdminPath());
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
+  }, []);
+
+  // Load merchant UPI config (default hellodinesh@nyes) and verify any previously submitted UTR directly with Firestore
+  useEffect(() => {
+    fetchMerchantConfig()
+      .then((cfg) => setMerchantConfig(cfg))
+      .catch(() => {
+        // Fallback to DEFAULT_MERCHANT_CONFIG (hellodinesh@nyes)
+      });
+
+    if (trackedUtr && UTR_REGEX.test(trackedUtr)) {
+      checkUtrStatus(trackedUtr)
+        .then((record) => {
+          if (record && record.status === 'approved' && record.purpose === 'pro') {
+            setIsPro(true);
+          }
+        })
+        .catch(() => {
+          // Ignore transient lookup error on mount
+        });
+    }
+  }, [trackedUtr]);
 
   // Typing effect phrases
   const phrases = [
@@ -199,6 +241,16 @@ export default function App() {
     setIsValid(valid);
   }, [formData, activeTab]);
 
+  if (adminView) {
+    return (
+      <AdminDashboard
+        merchantConfig={merchantConfig}
+        onMerchantConfigUpdated={setMerchantConfig}
+        onExitAdmin={exitAdmin}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300">
       
@@ -304,7 +356,7 @@ export default function App() {
           <div className="hidden md:flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => openPayUModal('support')}
+              onClick={() => openPaymentModal('support')}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-semibold text-xs transition-all cursor-pointer"
             >
               <Heart className="w-3.5 h-3.5 fill-current" />
@@ -313,7 +365,7 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => openPayUModal('pro')}
+              onClick={() => openPaymentModal('pro')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer border ${
                 isPro
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
@@ -383,7 +435,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  openPayUModal('pro');
+                  openPaymentModal('pro');
                 }}
                 className="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
@@ -394,7 +446,7 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  openPayUModal('support');
+                  openPaymentModal('support');
                 }}
                 className="py-2.5 px-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
@@ -457,7 +509,7 @@ export default function App() {
               formData={formData}
               isValid={isValid}
               isPro={isPro}
-              onOpenProCheckout={() => openPayUModal('pro')}
+              onOpenProCheckout={() => openPaymentModal('pro')}
             />
           </div>
 
@@ -478,27 +530,21 @@ export default function App() {
 
       {/* Footer */}
       <Footer
-        onOpenSupport={() => openPayUModal('support')}
-        onOpenPro={() => openPayUModal('pro')}
+        onOpenSupport={() => openPaymentModal('support')}
+        onOpenPro={() => openPaymentModal('pro')}
+        onOpenAdmin={navigateToAdmin}
       />
 
-      {/* PayU Checkout Modal (Pro Unlock & Support Tips) */}
-      <PayUCheckoutModal
-        isOpen={payuModalOpen}
-        initialPurpose={payuModalPurpose}
+      {/* Dynamic UPI QR & 12-Digit UTR Verification Modal */}
+      <UpiPaymentModal
+        isOpen={paymentModalOpen}
+        initialTab={paymentModalTab}
         isPro={isPro}
-        payuConfig={payuConfig}
-        onClose={() => setPayuModalOpen(false)}
-      />
-
-      {/* Verified PayU Payment Receipt Modal */}
-      <PaymentReceiptModal
-        receipt={paymentReceipt}
-        onClose={() => setPaymentReceipt(null)}
-        onRetry={(purpose) => {
-          setPaymentReceipt(null);
-          openPayUModal(purpose);
-        }}
+        merchantConfig={merchantConfig}
+        trackedUtr={trackedUtr}
+        onClose={() => setPaymentModalOpen(false)}
+        onUtrTracked={handleUtrTracked}
+        onProApproved={handleProApproved}
       />
 
     </div>

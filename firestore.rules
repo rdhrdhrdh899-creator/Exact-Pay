@@ -1,0 +1,187 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Reusable Security Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUtr(utr) {
+      return utr is string && utr.size() == 12 && utr.matches('^[0-9]{12}$');
+    }
+
+    function isValidUpiId(upi) {
+      return upi is string && upi.size() >= 5 && upi.size() <= 80 && upi.matches('^[a-zA-Z0-9._\\-]+@[a-zA-Z0-9.\\-]+$');
+    }
+
+    function isValidRequestCode(code) {
+      return code is string && code.size() >= 9 && code.size() <= 13 && code.matches('^EP-[A-Z0-9]{6,10}$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'rdhrdhrdh89.9@gmail.com' && request.auth.token.email_verified == true) ||
+        (request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.uid)))
+      );
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+    function isValidMerchantConfig(data) {
+      return data.keys().hasAll(['upiId', 'payeeName', 'proPriceInr', 'updatedAt'])
+        && data.keys().hasOnly(['upiId', 'payeeName', 'proPriceInr', 'updatedAt'])
+        && isValidUpiId(data.upiId)
+        && data.payeeName is string && data.payeeName.size() >= 2 && data.payeeName.size() <= 80
+        && data.proPriceInr is number && data.proPriceInr >= 1 && data.proPriceInr <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUtrStatus(data, utr) {
+      return data.keys().hasAll(['utr', 'requestCode', 'purpose', 'amount', 'status', 'rejectionReason', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['utr', 'requestCode', 'purpose', 'amount', 'status', 'rejectionReason', 'createdAt', 'updatedAt'])
+        && isValidUtr(data.utr) && data.utr == utr
+        && isValidRequestCode(data.requestCode)
+        && data.purpose is string && (data.purpose == 'pro' || data.purpose == 'support')
+        && data.amount is number && data.amount >= 1 && data.amount <= 50000
+        && (data.purpose != 'support' || data.amount >= 10)
+        && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
+        && data.rejectionReason is string && data.rejectionReason.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentRequest(data, utr) {
+      return data.keys().hasAll([
+          'utr', 'requestCode', 'payerName', 'contact', 'purpose', 'amount',
+          'upiIdPaidTo', 'status', 'rejectionReason', 'reviewedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'utr', 'requestCode', 'payerName', 'contact', 'purpose', 'amount',
+          'upiIdPaidTo', 'status', 'rejectionReason', 'reviewedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidUtr(data.utr) && data.utr == utr
+        && isValidRequestCode(data.requestCode)
+        && data.payerName is string && data.payerName.size() >= 2 && data.payerName.size() <= 80
+        && data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 100
+        && data.purpose is string && (data.purpose == 'pro' || data.purpose == 'support')
+        && data.amount is number && data.amount >= 1 && data.amount <= 50000
+        && (data.purpose != 'support' || data.amount >= 10)
+        && isValidUpiId(data.upiIdPaidTo)
+        && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
+        && data.rejectionReason is string && data.rejectionReason.size() <= 200
+        && data.reviewedBy is string && data.reviewedBy.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 100
+        && data.role == 'admin'
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection 1: Public Merchant Config (/config/merchant) ---
+    match /config/{configId} {
+      allow get: if configId == 'merchant';
+      allow list: if false;
+      allow create: if configId == 'merchant'
+        && isValidMerchantConfig(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if configId == 'merchant'
+        && isValidMerchantConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['upiId', 'payeeName', 'proPriceInr', 'updatedAt'])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // --- Collection 2: PII-Free UTR Status & Duplicate Guard (/utr_status/{utr}) ---
+    match /utr_status/{utr} {
+      allow get: if isValidUtr(utr);
+      allow list: if isAdmin();
+      allow create: if isValidUtr(utr)
+        && isValidUtrStatus(incoming(), utr)
+        && incoming().status == 'pending'
+        && incoming().rejectionReason == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/payment_requests/$(utr));
+      allow update: if isValidUtr(utr)
+        && isValidUtrStatus(incoming(), utr)
+        && incoming().utr == existing().utr
+        && incoming().requestCode == existing().requestCode
+        && incoming().purpose == existing().purpose
+        && incoming().amount == existing().amount
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'updatedAt'])
+        && isAdmin()
+        && getAfter(/databases/$(database)/documents/payment_requests/$(utr)).data.status == incoming().status;
+      allow delete: if false;
+    }
+
+    // --- Collection 3: Admin-Only Payment Requests with Payer PII (/payment_requests/{utr}) ---
+    match /payment_requests/{utr} {
+      allow get: if isValidUtr(utr) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidUtr(utr)
+        && isValidPaymentRequest(incoming(), utr)
+        && incoming().status == 'pending'
+        && incoming().rejectionReason == ''
+        && incoming().reviewedBy == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/utr_status/$(utr))
+        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.amount == incoming().amount
+        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.purpose == incoming().purpose
+        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.requestCode == incoming().requestCode
+        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.status == 'pending';
+      allow update: if isValidUtr(utr)
+        && isValidPaymentRequest(incoming(), utr)
+        && incoming().utr == existing().utr
+        && incoming().requestCode == existing().requestCode
+        && incoming().payerName == existing().payerName
+        && incoming().contact == existing().contact
+        && incoming().purpose == existing().purpose
+        && incoming().amount == existing().amount
+        && incoming().upiIdPaidTo == existing().upiIdPaidTo
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedBy', 'updatedAt'])
+        && isAdmin()
+        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.status == incoming().status;
+      allow delete: if false;
+    }
+
+    // --- Collection 4: Admin Roster (/admins/{uid}) ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(uid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+  }
+}

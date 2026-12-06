@@ -51,7 +51,7 @@ export const qrThemes: QRTheme[] = [
     textColor: '#1e293b',
     qrColor: '#1e293b',
   },
-  // Pro Exclusive Themes (Unlocked via PayU)
+  // Pro Exclusive Themes (Unlocked via UPI)
   {
     id: 'gold-luxe',
     name: 'Gold Luxe',

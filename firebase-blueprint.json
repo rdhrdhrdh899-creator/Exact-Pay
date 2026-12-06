@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "MerchantConfig": {
+      "title": "MerchantConfig",
+      "description": "Public merchant UPI payment settings configured by the admin for dynamic QR generation.",
+      "type": "object",
+      "properties": {
+        "upiId": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$",
+          "description": "Merchant UPI VPA (default hellodinesh@nyes)"
+        },
+        "payeeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Merchant display name shown in UPI apps"
+        },
+        "proPriceInr": {
+          "type": "number",
+          "description": "One-time INR price for Exact Pay Pro unlock"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["upiId", "payeeName", "proPriceInr", "updatedAt"]
+    },
+    "UtrStatus": {
+      "title": "UtrStatus",
+      "description": "Public, PII-free verification status record keyed by the 12-digit UPI UTR number.",
+      "type": "object",
+      "properties": {
+        "utr": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^[0-9]{12}$",
+          "description": "Unique 12-digit UPI UTR / Reference number"
+        },
+        "requestCode": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 13,
+          "pattern": "^EP-[A-Z0-9]{6,10}$",
+          "description": "Human-friendly tracking code"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": ["pro", "support"],
+          "description": "Payment purpose"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount paid in INR"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Admin approval status"
+        },
+        "rejectionReason": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional reason provided by admin when rejected"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update"
+        }
+      },
+      "required": ["utr", "requestCode", "purpose", "amount", "status", "rejectionReason", "createdAt", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Admin-only full payment request containing payer contact details paired atomically with UtrStatus.",
+      "type": "object",
+      "properties": {
+        "utr": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 12,
+          "pattern": "^[0-9]{12}$",
+          "description": "Unique 12-digit UPI UTR / Reference number"
+        },
+        "requestCode": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 13,
+          "pattern": "^EP-[A-Z0-9]{6,10}$",
+          "description": "Human-friendly tracking code"
+        },
+        "payerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Full name entered by the payer"
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100,
+          "description": "Payer email address or 10-digit mobile number"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": ["pro", "support"],
+          "description": "Payment purpose"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount paid in INR"
+        },
+        "upiIdPaidTo": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+$",
+          "description": "Merchant UPI ID displayed on the QR when paid"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Admin approval status"
+        },
+        "rejectionReason": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional reason provided by admin when rejected"
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Admin email who approved or rejected the request"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update"
+        }
+      },
+      "required": [
+        "utr",
+        "requestCode",
+        "payerName",
+        "contact",
+        "purpose",
+        "amount",
+        "upiIdPaidTo",
+        "status",
+        "rejectionReason",
+        "reviewedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicit RBAC admin entry allowing additional admins if configured.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100,
+          "description": "Admin email address"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Admin role"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/config/merchant": {
+      "schema": { "$ref": "#/entities/MerchantConfig" },
+      "description": "Public merchant UPI configuration readable by everyone and editable only by admin."
+    },
+    "/utr_status/{utr}": {
+      "schema": { "$ref": "#/entities/UtrStatus" },
+      "description": "PII-free payment status records keyed by 12-digit UTR for duplicate prevention and live Pro unlock."
+    },
+    "/payment_requests/{utr}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Admin-only full payment request records with payer name and contact details."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin RBAC roster readable only by admins."
+    }
+  }
+}
