@@ -50,6 +50,43 @@ export const qrThemes: QRTheme[] = [
     primaryColor: '#1e293b',
     textColor: '#1e293b',
     qrColor: '#1e293b',
+  },
+  // Pro Exclusive Themes (Unlocked via PayU)
+  {
+    id: 'gold-luxe',
+    name: 'Gold Luxe',
+    bgGradient: 'from-amber-400 via-yellow-500 to-amber-600',
+    primaryColor: '#d97706',
+    textColor: '#ffffff',
+    qrColor: '#78350f',
+    isPro: true,
+  },
+  {
+    id: 'midnight-royal',
+    name: 'Midnight Royal',
+    bgGradient: 'from-indigo-900 via-purple-900 to-slate-950',
+    primaryColor: '#6366f1',
+    textColor: '#ffffff',
+    qrColor: '#312e81',
+    isPro: true,
+  },
+  {
+    id: 'emerald-carbon',
+    name: 'Emerald Carbon',
+    bgGradient: 'from-emerald-950 via-teal-900 to-slate-950',
+    primaryColor: '#059669',
+    textColor: '#ffffff',
+    qrColor: '#064e3b',
+    isPro: true,
+  },
+  {
+    id: 'crimson-velvet',
+    name: 'Crimson Velvet',
+    bgGradient: 'from-red-700 via-rose-800 to-slate-950',
+    primaryColor: '#be123c',
+    textColor: '#ffffff',
+    qrColor: '#881337',
+    isPro: true,
   }
 ];
 
@@ -96,33 +133,43 @@ export function generateUpiUrl(tab: 'upi' | 'bank', data: PaymentData): string {
   return `upi://pay?${params.join('&')}`;
 }
 
-// Generate the high-resolution QR image with exact stylish background theme and "by Exact Pay" text in bottom
+export interface DownloadQROptions {
+  customLogoDataUrl?: string | null;
+  highResNoWatermark?: boolean;
+}
+
+// Generate the high-resolution QR image with exact stylish background theme
 export async function downloadStyledQR(
   tab: 'upi' | 'bank',
   data: PaymentData,
-  themeId: string
+  themeId: string,
+  options: DownloadQROptions = {}
 ): Promise<void> {
+  const { customLogoDataUrl = null, highResNoWatermark = false } = options;
   const upiUrl = generateUpiUrl(tab, data);
   const theme = qrThemes.find((t) => t.id === themeId) || qrThemes[0];
 
-  // 1. Generate standard QR code as a data URL using the qrcode library
+  // Use High error correction when embedding a custom center logo so scanners read reliably
   const qrDataUrl = await QRCode.toDataURL(upiUrl, {
     margin: 1,
-    width: 600,
+    width: highResNoWatermark ? 1200 : 600,
+    errorCorrectionLevel: customLogoDataUrl ? 'H' : 'M',
     color: {
       dark: '#000000',
       light: '#ffffff',
     },
   });
 
-  // 2. Set up HTML Canvas in memory for rendering
+  // 2. Set up HTML Canvas in memory for rendering (2x print scale for Pro HD Standee)
+  const scale = highResNoWatermark ? 2 : 1;
   const canvasWidth = 800;
   const canvasHeight = 1100;
   const canvas = document.createElement('canvas');
-  canvas.width = canvasWidth;
-  canvas.height = canvasHeight;
+  canvas.width = canvasWidth * scale;
+  canvas.height = canvasHeight * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Could not get 2D canvas context');
+  ctx.scale(scale, scale);
 
   // 3. Draw Background Gradient/Color
   if (theme.id === 'minimal') {
@@ -136,21 +183,37 @@ export async function downloadStyledQR(
     // Create elegant gradient matching the selected theme
     const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
     if (theme.id === 'emerald') {
-      gradient.addColorStop(0, '#10b981'); // emerald-500
-      gradient.addColorStop(1, '#0f766e'); // teal-700
+      gradient.addColorStop(0, '#10b981');
+      gradient.addColorStop(1, '#0f766e');
     } else if (theme.id === 'blue') {
-      gradient.addColorStop(0, '#2563eb'); // blue-600
-      gradient.addColorStop(1, '#1d4ed8'); // blue-700
+      gradient.addColorStop(0, '#2563eb');
+      gradient.addColorStop(1, '#1d4ed8');
     } else if (theme.id === 'rose') {
-      gradient.addColorStop(0, '#f43f5e'); // rose-500
-      gradient.addColorStop(0.5, '#ec4899'); // pink-500
-      gradient.addColorStop(1, '#f97316'); // orange-500
+      gradient.addColorStop(0, '#f43f5e');
+      gradient.addColorStop(0.5, '#ec4899');
+      gradient.addColorStop(1, '#f97316');
     } else if (theme.id === 'amber') {
-      gradient.addColorStop(0, '#f59e0b'); // amber-500
-      gradient.addColorStop(1, '#ea580c'); // orange-600
+      gradient.addColorStop(0, '#f59e0b');
+      gradient.addColorStop(1, '#ea580c');
     } else if (theme.id === 'dark') {
-      gradient.addColorStop(0, '#1e293b'); // slate-800
-      gradient.addColorStop(1, '#020617'); // slate-950
+      gradient.addColorStop(0, '#1e293b');
+      gradient.addColorStop(1, '#020617');
+    } else if (theme.id === 'gold-luxe') {
+      gradient.addColorStop(0, '#fbbf24');
+      gradient.addColorStop(0.5, '#eab308');
+      gradient.addColorStop(1, '#b45309');
+    } else if (theme.id === 'midnight-royal') {
+      gradient.addColorStop(0, '#312e81');
+      gradient.addColorStop(0.5, '#581c87');
+      gradient.addColorStop(1, '#020617');
+    } else if (theme.id === 'emerald-carbon') {
+      gradient.addColorStop(0, '#022c22');
+      gradient.addColorStop(0.5, '#134e4a');
+      gradient.addColorStop(1, '#020617');
+    } else if (theme.id === 'crimson-velvet') {
+      gradient.addColorStop(0, '#b91c1c');
+      gradient.addColorStop(0.5, '#9f1239');
+      gradient.addColorStop(1, '#020617');
     }
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -262,6 +325,45 @@ export async function downloadStyledQR(
     cardHeight - qrMargin * 2
   );
 
+  // 6b. Draw Custom Business Logo in center of QR if provided (Pro feature)
+  if (customLogoDataUrl && customLogoDataUrl.startsWith('data:image/')) {
+    const logoImg = new Image();
+    logoImg.src = customLogoDataUrl;
+    await new Promise<void>((resolve) => {
+      logoImg.onload = () => resolve();
+      logoImg.onerror = () => resolve();
+    });
+    if (logoImg.complete && logoImg.naturalWidth > 0) {
+      const logoBoxSize = 96;
+      const logoX = cardX + (cardWidth - logoBoxSize) / 2;
+      const logoY = cardY + (cardHeight - logoBoxSize) / 2;
+      const r = 18;
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(logoX + r, logoY);
+      ctx.lineTo(logoX + logoBoxSize - r, logoY);
+      ctx.arcTo(logoX + logoBoxSize, logoY, logoX + logoBoxSize, logoY + r, r);
+      ctx.lineTo(logoX + logoBoxSize, logoY + logoBoxSize - r);
+      ctx.arcTo(logoX + logoBoxSize, logoY + logoBoxSize, logoX + logoBoxSize - r, logoY + logoBoxSize, r);
+      ctx.lineTo(logoX + r, logoY + logoBoxSize);
+      ctx.arcTo(logoX, logoY + logoBoxSize, logoX, logoY + logoBoxSize - r, r);
+      ctx.lineTo(logoX, logoY + r);
+      ctx.arcTo(logoX, logoY, logoX + r, logoY, r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const pad = 10;
+      ctx.clip();
+      ctx.drawImage(logoImg, logoX + pad, logoY + pad, logoBoxSize - pad * 2, logoBoxSize - pad * 2);
+      ctx.restore();
+    }
+  }
+
   // 7. Draw Transaction / Payee details text below the QR card
   const textStartY = 780;
   ctx.fillStyle = theme.id === 'minimal' ? '#1e293b' : '#ffffff';
@@ -310,21 +412,26 @@ export async function downloadStyledQR(
     ctx.fillText(`"${data.note}"`, canvasWidth / 2, extraInfoY);
   }
 
-  // 8. Draw "by Exact Pay" Branding at the very bottom
-  ctx.fillStyle = theme.id === 'minimal' ? '#94a3b8' : 'rgba(255, 255, 255, 0.5)';
-  ctx.font = '600 20px "Space Grotesk", "Inter", sans-serif';
-  ctx.fillText('by Exact Pay', canvasWidth / 2, canvasHeight - 60);
+  // 8. Draw "by Exact Pay" Branding at the very bottom (omitted for Pro clean print standee)
+  if (!highResNoWatermark) {
+    ctx.fillStyle = theme.id === 'minimal' ? '#94a3b8' : 'rgba(255, 255, 255, 0.5)';
+    ctx.font = '600 20px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillText('by Exact Pay', canvasWidth / 2, canvasHeight - 60);
+  }
 
-  // 9. Export as JPG & trigger instant download
-  const jpegUrl = canvas.toDataURL('image/jpeg', 0.95);
+  // 9. Export as high quality image & trigger instant download
+  const dataUrl = highResNoWatermark
+    ? canvas.toDataURL('image/png')
+    : canvas.toDataURL('image/jpeg', 0.95);
   const downloadLink = document.createElement('a');
   
   // Create beautiful, user-friendly file name
   const sanitizedName = (data.payeeName || 'payment').replace(/[^a-z0-9]/gi, '_').toLowerCase();
   const amtSuffix = data.amount ? `_${data.amount}` : '';
-  downloadLink.download = `exactpay_${sanitizedName}${amtSuffix}.jpg`;
+  const suffix = highResNoWatermark ? '_hd_standee.png' : '.jpg';
+  downloadLink.download = `exactpay_${sanitizedName}${amtSuffix}${suffix}`;
   
-  downloadLink.href = jpegUrl;
+  downloadLink.href = dataUrl;
   document.body.appendChild(downloadLink);
   downloadLink.click();
   document.body.removeChild(downloadLink);

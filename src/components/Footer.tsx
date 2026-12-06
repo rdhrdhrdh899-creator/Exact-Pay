@@ -1,7 +1,11 @@
-import React from 'react';
-import { Shield, Sparkles, Github, Twitter, Linkedin, Activity, Heart } from 'lucide-react';
+import { Shield, Sparkles, Github, Twitter, Linkedin, Activity, Heart, Crown } from 'lucide-react';
 
-export default function Footer() {
+interface FooterProps {
+  onOpenSupport: () => void;
+  onOpenPro: () => void;
+}
+
+export default function Footer({ onOpenSupport, onOpenPro }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   // Scroll smoothly to any page section by ID
@@ -67,8 +71,24 @@ export default function Footer() {
               Free, fast, and secure client-side UPI QR code and payment link generator. Powering merchants, creators, and freelancers with custom offline-first pay templates.
             </p>
 
-            {/* Social handles with hover magnetic effect */}
-            <div className="flex items-center gap-3">
+            {/* Social handles & Support CTA */}
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onOpenSupport}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold transition-all duration-300 cursor-pointer"
+              >
+                <Heart className="w-3.5 h-3.5 fill-current" />
+                <span>Support Exact Pay (PayU)</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenPro}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-white border border-amber-500/30 text-xs font-bold transition-all duration-300 cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                <span>Unlock Pro</span>
+              </button>
               <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400" aria-label="GitHub">
                 <Github className="w-4 h-4" />
               </a>

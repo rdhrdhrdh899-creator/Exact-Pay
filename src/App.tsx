@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TabType, PaymentData } from './types';
+import { TabType, PaymentData, PayUConfig, PayUPurpose, PayUReceipt } from './types';
 import ThemeToggle from './components/ThemeToggle';
 import Marquee from './components/Marquee';
 import GeneratorForm from './components/GeneratorForm';
@@ -8,10 +8,14 @@ import WhyExactPay from './components/WhyExactPay';
 import HowToGenerate from './components/HowToGenerate';
 import FaqAccordion from './components/FaqAccordion';
 import Footer from './components/Footer';
+import PayUCheckoutModal from './components/PayUCheckoutModal';
+import PaymentReceiptModal from './components/PaymentReceiptModal';
 import { 
   ShieldCheck, 
   Menu, 
-  X 
+  X,
+  Crown,
+  Heart
 } from 'lucide-react';
 
 export default function App() {
@@ -28,6 +32,60 @@ export default function App() {
   const [isValid, setIsValid] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+
+  // PayU Payment & Pro State (verified strictly server-side)
+  const [payuConfig, setPayuConfig] = useState<PayUConfig | null>(null);
+  const [isPro, setIsPro] = useState(false);
+  const [payuModalOpen, setPayuModalOpen] = useState(false);
+  const [payuModalPurpose, setPayuModalPurpose] = useState<PayUPurpose>('pro');
+  const [paymentReceipt, setPaymentReceipt] = useState<PayUReceipt | null>(null);
+
+  const openPayUModal = (purpose: PayUPurpose) => {
+    setPayuModalPurpose(purpose);
+    setPayuModalOpen(true);
+  };
+
+  // Fetch public PayU config & handle PayU return redirect verification
+  useEffect(() => {
+    fetch('/api/payu/config')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((cfg: PayUConfig | null) => {
+        if (cfg) setPayuConfig(cfg);
+      })
+      .catch(() => {
+        // Ignore config check error offline
+      });
+
+    const params = new URLSearchParams(window.location.search);
+    const txnid = params.get('payu_txnid');
+    const payuStatus = params.get('payu_status');
+
+    if (txnid || payuStatus) {
+      // Clean URL query params immediately
+      window.history.replaceState({}, '', window.location.pathname);
+
+      if (txnid) {
+        fetch(`/api/payu/status/${encodeURIComponent(txnid)}`)
+          .then((res) => (res.ok ? res.json() : null))
+          .then(async (receipt: PayUReceipt | null) => {
+            if (!receipt) return;
+            setPaymentReceipt(receipt);
+            if (receipt.verified && receipt.status === 'success' && receipt.purpose === 'pro' && receipt.proToken) {
+              // Double-verify signed Pro token via server endpoint
+              const verifyRes = await fetch('/api/pro/verify', {
+                headers: { Authorization: `Bearer ${receipt.proToken}` },
+              });
+              if (verifyRes.ok) {
+                setIsPro(true);
+              }
+            }
+          })
+          .catch(() => {
+            // Failed to fetch receipt
+          });
+      }
+    }
+  }, []);
 
   // Typing effect phrases
   const phrases = [
@@ -243,7 +301,29 @@ export default function App() {
           </nav>
 
           {/* Action Buttons (Desktop) */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => openPayUModal('support')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-semibold text-xs transition-all cursor-pointer"
+            >
+              <Heart className="w-3.5 h-3.5 fill-current" />
+              <span>Support</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openPayUModal('pro')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer border ${
+                isPro
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-amber-500/15 hover:bg-amber-500 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:text-white'
+              }`}
+            >
+              <Crown className="w-3.5 h-3.5" />
+              <span>{isPro ? 'Pro Active' : 'Go Pro'}</span>
+            </button>
+
             <a
               href="#payment-generator-form"
               className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-5 py-2 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 text-xs tracking-wide flex items-center gap-1"
@@ -298,6 +378,31 @@ export default function App() {
               FAQ
             </a>
 
+            <div className="pt-2 border-t border-slate-100 dark:border-slate-900 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openPayUModal('pro');
+                }}
+                className="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Crown className="w-3.5 h-3.5" />
+                <span>{isPro ? 'Pro Active' : 'Unlock Pro'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  openPayUModal('support');
+                }}
+                className="py-2.5 px-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Heart className="w-3.5 h-3.5 fill-current" />
+                <span>Support Us</span>
+              </button>
+            </div>
+
             <a
               href="#payment-generator-form"
               onClick={() => setMobileMenuOpen(false)}
@@ -351,6 +456,8 @@ export default function App() {
               activeTab={activeTab}
               formData={formData}
               isValid={isValid}
+              isPro={isPro}
+              onOpenProCheckout={() => openPayUModal('pro')}
             />
           </div>
 
@@ -370,7 +477,29 @@ export default function App() {
       <FaqAccordion />
 
       {/* Footer */}
-      <Footer />
+      <Footer
+        onOpenSupport={() => openPayUModal('support')}
+        onOpenPro={() => openPayUModal('pro')}
+      />
+
+      {/* PayU Checkout Modal (Pro Unlock & Support Tips) */}
+      <PayUCheckoutModal
+        isOpen={payuModalOpen}
+        initialPurpose={payuModalPurpose}
+        isPro={isPro}
+        payuConfig={payuConfig}
+        onClose={() => setPayuModalOpen(false)}
+      />
+
+      {/* Verified PayU Payment Receipt Modal */}
+      <PaymentReceiptModal
+        receipt={paymentReceipt}
+        onClose={() => setPaymentReceipt(null)}
+        onRetry={(purpose) => {
+          setPaymentReceipt(null);
+          openPayUModal(purpose);
+        }}
+      />
 
     </div>
   );
