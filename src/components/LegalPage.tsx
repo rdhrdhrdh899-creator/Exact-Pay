@@ -15,24 +15,28 @@ export default function LegalPage({ page, onNavigate }: LegalPageProps) {
   const isPrivacy = page === 'privacy';
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 flex flex-col">
+    <div className="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 flex flex-col">
       {/* Top Bar */}
       <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('home');
             }}
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+            className="flex items-center gap-2 whitespace-nowrap shrink-0 group"
           >
             <span className="font-display font-black text-lg tracking-tight text-slate-900 dark:text-white">
               EXACT <span className="text-emerald-600 dark:text-emerald-400">PAY</span>
             </span>
           </a>
 
-          <nav aria-label="Legal navigation" className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/70 dark:border-slate-800">
+          {/* Desktop Switcher */}
+          <nav
+            aria-label="Legal navigation"
+            className="hidden md:flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/70 dark:border-slate-800"
+          >
             <a
               href="/privacy"
               onClick={(e) => {
@@ -63,11 +67,11 @@ export default function LegalPage({ page, onNavigate }: LegalPageProps) {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Back to App</span>
@@ -76,29 +80,68 @@ export default function LegalPage({ page, onNavigate }: LegalPageProps) {
             <ThemeToggle />
           </div>
         </div>
+
+        {/* Mobile Full-Width Switcher */}
+        <div className="md:hidden px-4 pb-3">
+          <nav
+            aria-label="Legal mobile navigation"
+            className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800"
+          >
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('privacy');
+              }}
+              className={`py-2 px-2 text-center rounded-lg text-xs font-semibold transition-colors ${
+                isPrivacy
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              Privacy Policy
+            </a>
+            <a
+              href="/terms"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('terms');
+              }}
+              className={`py-2 px-2 text-center rounded-lg text-xs font-semibold transition-colors ${
+                !isPrivacy
+                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              Terms of Service
+            </a>
+          </nav>
+        </div>
       </header>
 
       {/* Document Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 shadow-xs">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-12">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-10 shadow-xs">
           {/* Document Header */}
-          <div className="pb-8 border-b border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
-              {isPrivacy ? (
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              )}
-              <span>Exact Pay Legal</span>
+          <div className="pb-6 sm:pb-8 border-b border-slate-200 dark:border-slate-800">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-medium mb-3">
+              <span className="inline-flex items-center gap-1.5">
+                {isPrivacy ? (
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                ) : (
+                  <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                )}
+                <span>Exact Pay Legal</span>
+              </span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">Last updated: December 16, 2026</span>
+              <span className="tabular-nums">Updated Dec 16, 2026</span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               {isPrivacy ? 'Privacy Policy' : 'Terms of Service'}
             </h1>
 
-            <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+            <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
               {isPrivacy
                 ? `This Privacy Policy explains how Exact Pay (${SITE_URL}) handles payment form inputs, optional manual payment verification records, browser storage, and administrator authentication.`
                 : `These Terms of Service govern your use of Exact Pay (${SITE_URL}), a free client-side UPI QR code and payment link utility.`}
@@ -107,7 +150,7 @@ export default function LegalPage({ page, onNavigate }: LegalPageProps) {
 
           {isPrivacy ? (
             <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
-              <section className="py-7">
+              <section className="py-5 sm:py-7">
                 <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-2.5">
                   01. Client-Side QR &amp; Link Generation
                 </h2>

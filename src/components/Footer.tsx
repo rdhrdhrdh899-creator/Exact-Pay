@@ -142,32 +142,6 @@ export default function Footer({
                   </button>
                 </li>
                 <li>
-                  <a
-                    href="/privacy"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onOpenPrivacy();
-                    }}
-                    className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1 group"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500 transition-all duration-300" />
-                    <span>Privacy Policy</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/terms"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onOpenTerms();
-                    }}
-                    className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1 group"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500 transition-all duration-300" />
-                    <span>Terms of Service</span>
-                  </a>
-                </li>
-                <li>
                   <button onClick={onOpenAdmin} className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-slate-500">
                     <Lock className="w-3 h-3" />
                     <span>Admin Panel</span>
