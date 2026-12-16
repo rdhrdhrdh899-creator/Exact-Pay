@@ -2,7 +2,6 @@ import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   getAuth,
-  GoogleAuthProvider,
   setPersistence,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
@@ -13,11 +12,6 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 setPersistence(auth, browserLocalPersistence).catch(() => {
   // Fallback to default persistence if storage is restricted
-});
-
-export const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({
-  prompt: 'select_account',
 });
 
 export const ADMIN_EMAIL = 'rdhrdhrdh89.9@gmail.com';

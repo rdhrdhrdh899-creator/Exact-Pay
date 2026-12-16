@@ -1,5 +1,12 @@
 import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+  User,
+} from 'firebase/auth';
 import QRCode from 'qrcode';
 import {
   ShieldCheck,
@@ -19,9 +26,14 @@ import {
   Loader2,
   Lock,
   ExternalLink,
+  Mail,
+  KeyRound,
+  Eye,
+  EyeOff,
+  RefreshCw,
 } from 'lucide-react';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { ADMIN_EMAIL, auth, googleProvider } from '../firebase';
+import { ADMIN_EMAIL, auth } from '../firebase';
 import { MerchantConfig, PaymentRequestRecord, PaymentStatus } from '../types';
 import {
   buildMerchantUpiUri,
@@ -43,47 +55,52 @@ const REJECT_PRESETS = [
   'Duplicate or invalid UTR reference',
 ];
 
-function mapAdminAuthError(err: unknown): { message: string; isUnauthorizedDomain: boolean } {
+function mapAdminAuthError(err: unknown): { message: string; isProviderDisabled: boolean } {
   const raw = err instanceof Error ? err.message : String(err || '');
   const code =
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code?: unknown }).code || '')
       : '';
 
-  if (code === 'auth/unauthorized-domain' || raw.includes('unauthorized-domain')) {
-    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+  if (code === 'auth/operation-not-allowed' || raw.includes('operation-not-allowed')) {
     return {
-      message: `Domain "${host}" is not authorized in Firebase Authentication. Add this domain under Firebase Console -> Authentication -> Settings -> Authorized domains.`,
-      isUnauthorizedDomain: true,
+      message:
+        'Email/Password sign-in is not enabled yet in Firebase Authentication. Enable it under Sign-in method -> Email/Password.',
+      isProviderDisabled: true,
     };
   }
-  if (code === 'auth/popup-blocked' || raw.includes('popup-blocked')) {
+  if (
+    code === 'auth/invalid-credential' ||
+    code === 'auth/wrong-password' ||
+    code === 'auth/user-not-found'
+  ) {
     return {
-      message: 'Browser blocked the Google Sign-In popup. Please allow popups for this site and tap Sign In again.',
-      isUnauthorizedDomain: false,
+      message:
+        'Invalid admin email or password. If you previously used Google Sign-In or haven’t set a password yet, use "Forgot or set password?" below.',
+      isProviderDisabled: false,
     };
   }
-  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+  if (code === 'auth/invalid-email') {
     return {
-      message: 'Google Sign-In popup was closed before finishing. Please try again.',
-      isUnauthorizedDomain: false,
+      message: 'Please enter a valid admin email address.',
+      isProviderDisabled: false,
     };
   }
-  if (code === 'auth/operation-not-allowed') {
+  if (code === 'auth/too-many-requests') {
     return {
-      message: 'Google Sign-In provider is not enabled in Firebase Console -> Authentication -> Sign-in method.',
-      isUnauthorizedDomain: false,
+      message: 'Too many failed sign-in attempts. Please wait a few minutes or reset your password.',
+      isProviderDisabled: false,
     };
   }
   if (code === 'auth/network-request-failed') {
     return {
       message: 'Network error while signing in. Please check your internet connection and try again.',
-      isUnauthorizedDomain: false,
+      isProviderDisabled: false,
     };
   }
   return {
-    message: raw || 'Google sign-in failed. Please try again.',
-    isUnauthorizedDomain: false,
+    message: raw || 'Admin sign-in failed. Please try again.',
+    isProviderDisabled: false,
   };
 }
 
@@ -96,8 +113,16 @@ export default function AdminDashboard({
   const [authReady, setAuthReady] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [isUnauthorizedDomainErr, setIsUnauthorizedDomainErr] = useState(false);
-  const [domainCopied, setDomainCopied] = useState(false);
+  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
+  const [isProviderDisabledErr, setIsProviderDisabledErr] = useState(false);
+
+  // Email/Password login state
+  const [authMode, setAuthMode] = useState<'login' | 'reset'>('login');
+  const [adminEmailInput, setAdminEmailInput] = useState('');
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyTick, setVerifyTick] = useState(0);
 
   const [activeSection, setActiveSection] = useState<'requests' | 'settings'>('requests');
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | 'all'>('pending');
@@ -133,11 +158,11 @@ export default function AdminDashboard({
     return unsub;
   }, []);
 
-  const isAuthorizedAdmin = Boolean(
-    user &&
-      user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
-      user.emailVerified
+  const isAdminEmailMatch = Boolean(
+    user && user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()
   );
+  const isEmailVerified = Boolean(verifyTick >= 0 && (auth.currentUser?.emailVerified ?? user?.emailVerified));
+  const isAuthorizedAdmin = Boolean(isAdminEmailMatch && isEmailVerified);
 
   // Live Firestore feed of incoming UTR payment requests (only when Admin is authenticated)
   useEffect(() => {
@@ -202,34 +227,94 @@ export default function AdminDashboard({
     });
   }, [requests, statusFilter, searchQuery]);
 
-  const handleAdminSignIn = async () => {
+  const handleEmailSignIn = async (e: FormEvent) => {
+    e.preventDefault();
     setAuthError(null);
-    setIsUnauthorizedDomainErr(false);
+    setAuthSuccess(null);
+    setIsProviderDisabledErr(false);
+
+    const trimmedEmail = adminEmailInput.trim();
+    if (!trimmedEmail || !adminPasswordInput) {
+      setAuthError('Please enter both admin email and password.');
+      return;
+    }
+
     setAuthLoading(true);
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithEmailAndPassword(auth, trimmedEmail, adminPasswordInput);
+      setAdminPasswordInput('');
     } catch (err) {
       const mapped = mapAdminAuthError(err);
       setAuthError(mapped.message);
-      setIsUnauthorizedDomainErr(mapped.isUnauthorizedDomain);
+      setIsProviderDisabledErr(mapped.isProviderDisabled);
     } finally {
       setAuthLoading(false);
     }
   };
 
-  const handleSwitchAccount = async () => {
+  const handleSendPasswordReset = async (e: FormEvent) => {
+    e.preventDefault();
     setAuthError(null);
-    setIsUnauthorizedDomainErr(false);
+    setAuthSuccess(null);
+    setIsProviderDisabledErr(false);
+
+    const trimmedEmail = adminEmailInput.trim();
+    if (!trimmedEmail) {
+      setAuthError('Please enter your admin email address first.');
+      return;
+    }
+
     setAuthLoading(true);
     try {
-      await signOut(auth);
-      await signInWithPopup(auth, googleProvider);
+      await sendPasswordResetEmail(auth, trimmedEmail);
+      setAuthSuccess(
+        `Password setup / reset email sent to ${trimmedEmail}. Check your inbox (and spam folder), set your password, then return here to sign in.`
+      );
     } catch (err) {
       const mapped = mapAdminAuthError(err);
       setAuthError(mapped.message);
-      setIsUnauthorizedDomainErr(mapped.isUnauthorizedDomain);
+      setIsProviderDisabledErr(mapped.isProviderDisabled);
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  const handleSendVerificationEmail = async () => {
+    if (!auth.currentUser) return;
+    setAuthError(null);
+    setAuthSuccess(null);
+    setVerifyBusy(true);
+    try {
+      await sendEmailVerification(auth.currentUser);
+      setAuthSuccess(
+        `Verification link sent to ${auth.currentUser.email}. Open the link in your inbox, then tap "I've Verified — Continue".`
+      );
+    } catch (err) {
+      const mapped = mapAdminAuthError(err);
+      setAuthError(mapped.message);
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleRefreshVerification = async () => {
+    if (!auth.currentUser) return;
+    setAuthError(null);
+    setAuthSuccess(null);
+    setVerifyBusy(true);
+    try {
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      setUser(auth.currentUser);
+      setVerifyTick((t) => t + 1);
+      if (!auth.currentUser.emailVerified) {
+        setAuthError('Email is not verified yet. Please click the verification link in your inbox first.');
+      }
+    } catch (err) {
+      const mapped = mapAdminAuthError(err);
+      setAuthError(mapped.message);
+    } finally {
+      setVerifyBusy(false);
     }
   };
 
@@ -315,105 +400,244 @@ export default function AdminDashboard({
   if (!isAuthorizedAdmin) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-8 text-center space-y-5">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-            <Lock className="w-7 h-7" />
-          </div>
-          <div>
-            <h1 className="text-xl font-display font-extrabold text-slate-900 dark:text-white">
-              Exact Pay Admin Panel
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
-              Sign in with the verified Admin Google account to approve UPI UTR payments and manage merchant settings.
-            </p>
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-7 sm:p-8 space-y-6">
+          {/* Brand Header */}
+          <div className="text-center space-y-3">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <Lock className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+                Exact Pay • Merchant Desk
+              </p>
+              <h1 className="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-1">
+                {user && isAdminEmailMatch && !isEmailVerified
+                  ? 'Verify Admin Email'
+                  : authMode === 'reset'
+                  ? 'Set or Reset Password'
+                  : 'Admin Console Login'}
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                {user && isAdminEmailMatch && !isEmailVerified
+                  ? 'One-time email verification is required to unlock Firestore admin permissions.'
+                  : authMode === 'reset'
+                  ? 'Enter your admin email address to receive a password setup or reset link.'
+                  : 'Sign in directly with your Exact Pay admin credentials to verify UTR payments.'}
+              </p>
+            </div>
           </div>
 
-          {user && !isAuthorizedAdmin && (
-            <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 space-y-2.5">
+          {/* Alerts */}
+          {authError && (
+            <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 space-y-2">
+              <p className="font-medium leading-relaxed">{authError}</p>
+              {isProviderDisabledErr && (
+                <a
+                  href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-700 dark:text-red-300 underline hover:opacity-80"
+                >
+                  <ExternalLink className="w-3 h-3" />
+                  <span>Open Firebase Console → Enable Email/Password</span>
+                </a>
+              )}
+            </div>
+          )}
+
+          {authSuccess && (
+            <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 text-xs text-emerald-700 dark:text-emerald-300 font-medium leading-relaxed">
+              {authSuccess}
+            </div>
+          )}
+
+          {/* Case 1: Signed in with wrong email */}
+          {user && !isAdminEmailMatch && (
+            <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 text-center space-y-3">
               <p className="font-bold">Access Denied</p>
               <p>
-                Signed in as <span className="font-mono break-all">{user.email}</span>, which is not authorized. Please sign in with <span className="font-mono font-bold">{ADMIN_EMAIL}</span>.
+                Signed in as <span className="font-mono break-all font-semibold">{user.email}</span>, which does not have administrator privileges.
               </p>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSwitchAccount}
-                  disabled={authLoading}
-                  className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer disabled:opacity-60"
-                >
-                  {authLoading ? 'Switching...' : 'Switch Google Account'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => signOut(auth)}
-                  className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs cursor-pointer"
-                >
-                  Sign Out
-                </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthError(null);
+                  setAuthSuccess(null);
+                  signOut(auth);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs cursor-pointer transition-colors"
+              >
+                Sign Out & Use Admin Account
+              </button>
+            </div>
+          )}
+
+          {/* Case 2: Signed in as Admin email, awaiting email verification */}
+          {user && isAdminEmailMatch && !isEmailVerified && (
+            <div className="space-y-3">
+              <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs text-amber-800 dark:text-amber-300 text-center">
+                Signed in as <span className="font-mono font-bold">{user.email}</span> (not verified yet).
               </div>
+              <button
+                type="button"
+                onClick={handleSendVerificationEmail}
+                disabled={verifyBusy}
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {verifyBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+                <span>Send Verification Email</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleRefreshVerification}
+                disabled={verifyBusy}
+                className="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${verifyBusy ? 'animate-spin' : ''}`} />
+                <span>I&apos;ve Verified — Continue</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => signOut(auth)}
+                className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-red-500 cursor-pointer"
+              >
+                Sign Out
+              </button>
             </div>
           )}
 
-          {authError && (
-            <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 text-left space-y-2">
-              <p className="font-medium leading-relaxed">{authError}</p>
-              {isUnauthorizedDomainErr && typeof window !== 'undefined' && (
-                <div className="pt-2 border-t border-red-200/70 dark:border-red-900/40 space-y-2">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <code className="text-[11px] font-mono bg-red-100 dark:bg-red-900/50 px-2 py-1 rounded break-all">
-                      {window.location.hostname}
-                    </code>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(window.location.hostname);
-                        setDomainCopied(true);
-                        setTimeout(() => setDomainCopied(false), 2000);
-                      }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px] cursor-pointer"
-                    >
-                      {domainCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      <span>{domainCopied ? 'Copied!' : 'Copy Domain'}</span>
-                    </button>
-                  </div>
-                  <a
-                    href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-700 dark:text-red-300 underline hover:opacity-80"
-                  >
-                    <ExternalLink className="w-3 h-3" />
-                    <span>Open Firebase Console ({firebaseConfig.projectId}) → Authorized Domains</span>
-                  </a>
+          {/* Case 3: Native In-App Email & Password Sign-In / Password Reset */}
+          {!user && authMode === 'login' && (
+            <form onSubmit={handleEmailSignIn} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Admin Email
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={adminEmailInput}
+                    onChange={(e) => setAdminEmailInput(e.target.value)}
+                    placeholder="admin@exactpay.in"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  />
                 </div>
-              )}
-            </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthError(null);
+                      setAuthSuccess(null);
+                      setAuthMode('reset');
+                    }}
+                    className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Forgot or set password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="current-password"
+                    value={adminPasswordInput}
+                    onChange={(e) => setAdminPasswordInput(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-all"
+              >
+                {authLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <ShieldCheck className="w-4 h-4" />
+                )}
+                <span>{authLoading ? 'Signing In...' : 'Sign In to Admin Panel'}</span>
+              </button>
+            </form>
           )}
 
-          {!user && (
+          {!user && authMode === 'reset' && (
+            <form onSubmit={handleSendPasswordReset} className="space-y-4">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Admin Email
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    autoComplete="username"
+                    value={adminEmailInput}
+                    onChange={(e) => setAdminEmailInput(e.target.value)}
+                    placeholder="admin@exactpay.in"
+                    className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-all"
+              >
+                {authLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Mail className="w-4 h-4" />
+                )}
+                <span>{authLoading ? 'Sending Link...' : 'Send Password Setup / Reset Link'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthError(null);
+                  setAuthSuccess(null);
+                  setAuthMode('login');
+                }}
+                className="w-full text-center text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
+              >
+                ← Back to Password Sign In
+              </button>
+            </form>
+          )}
+
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
             <button
               type="button"
-              onClick={handleAdminSignIn}
-              disabled={authLoading}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              onClick={onExitAdmin}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
             >
-              {authLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <ShieldCheck className="w-4 h-4" />
-              )}
-              <span>Sign in with Admin Google Account</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Exact Pay Generator</span>
             </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onExitAdmin}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Exact Pay Generator</span>
-          </button>
+          </div>
         </div>
       </div>
     );
