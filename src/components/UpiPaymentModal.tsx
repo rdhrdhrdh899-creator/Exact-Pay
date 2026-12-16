@@ -82,6 +82,23 @@ export default function UpiPaymentModal({
     }
   }, [isOpen, initialTab, trackedUtr]);
 
+  // Prevent background page scroll when modal is open on mobile
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, submitting, onClose]);
+
   const activeAmount = merchantConfig.proPriceInr;
   const upiNote = 'Exact Pay Pro Unlock';
   const upiUri =
@@ -232,26 +249,31 @@ export default function UpiPaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+      className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-fadeIn"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upi-payment-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !submitting) {
+          onClose();
+        }
+      }}
     >
-      <div className="relative w-full max-w-lg my-6 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden">
-        {/* Close Button */}
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={submitting}
-          aria-label="Close payment modal"
-          className="absolute top-4 right-4 z-10 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-        >
-          <X className="w-5 h-5" />
-        </button>
+      <div className="relative w-full max-w-lg max-h-[92dvh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden">
+        {/* Pinned Header & 2-Way Tab Switcher */}
+        <div className="shrink-0 relative p-4 sm:p-6 pb-3.5 sm:pb-4 pr-12 bg-gradient-to-b from-emerald-50/70 to-transparent dark:from-emerald-950/25 dark:to-transparent border-b border-slate-100 dark:border-slate-800/80">
+          {/* Close Button */}
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            aria-label="Close payment modal"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
 
-        {/* Header & 2-Way Tab Switcher */}
-        <div className="p-5 sm:p-6 pb-4 bg-gradient-to-b from-emerald-50/70 to-transparent dark:from-emerald-950/25 dark:to-transparent border-b border-slate-100 dark:border-slate-800/80">
-          <div className="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 mb-4 gap-1">
+          <div className="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 mb-3 gap-1">
             <button
               type="button"
               onClick={() => {
@@ -286,10 +308,10 @@ export default function UpiPaymentModal({
 
           {activeTab === 'pro' && (
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2
                   id="upi-payment-modal-title"
-                  className="text-xl font-display font-extrabold text-slate-900 dark:text-white"
+                  className="text-lg sm:text-xl font-display font-extrabold text-slate-900 dark:text-white"
                 >
                   Exact Pay Pro
                 </h2>
@@ -297,16 +319,16 @@ export default function UpiPaymentModal({
                   ₹{merchantConfig.proPriceInr} One-Time UPI
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
+              <div className="mt-2.5 flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
                   <Palette className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
                   <span>4 Pro Themes</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
                   <ImageIcon className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
                   <span>Shop Logo in QR</span>
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
                   <Printer className="w-3.5 h-3.5 text-teal-500 flex-shrink-0" />
                   <span>2x HD No Watermark</span>
                 </div>
@@ -318,7 +340,7 @@ export default function UpiPaymentModal({
             <div>
               <h2
                 id="upi-payment-modal-title"
-                className="text-xl font-display font-extrabold text-slate-900 dark:text-white"
+                className="text-lg sm:text-xl font-display font-extrabold text-slate-900 dark:text-white"
               >
                 Check Payment Status / Restore Pro
               </h2>
@@ -329,7 +351,8 @@ export default function UpiPaymentModal({
           )}
         </div>
 
-        {/* BODY CONTENT */}
+        {/* SCROLLABLE BODY CONTENT */}
+        <div className="flex-1 overflow-y-auto overscroll-contain">
         {activeTab === 'status' ? (
           <div className="p-5 sm:p-6 space-y-4">
             <form onSubmit={handleManualStatusLookup} className="flex gap-2">
@@ -684,13 +707,14 @@ export default function UpiPaymentModal({
                 )}
               </button>
 
-              <div className="pt-1 flex items-center justify-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+              <div className="pt-1 pb-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500 text-center">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>Direct UPI • Verified manually by Admin • Instant live unlock upon approval</span>
               </div>
             </form>
           </div>
         )}
+        </div>
       </div>
     </div>
   );
