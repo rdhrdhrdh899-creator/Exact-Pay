@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import UpiPaymentModal, { ModalTab } from './components/UpiPaymentModal';
 import AdminDashboard from './components/AdminDashboard';
 import LegalPage from './components/LegalPage';
+import PayPage from './components/PayPage';
 import {
   DEFAULT_MERCHANT_CONFIG,
   UTR_REGEX,
@@ -22,12 +23,12 @@ import {
   Menu, 
   X,
   Crown,
-  Heart
+  RotateCcw
 } from 'lucide-react';
 
 const LAST_UTR_STORAGE_KEY = 'exactpay_last_utr';
 
-type AppRoute = 'home' | 'admin' | 'privacy' | 'terms';
+type AppRoute = 'home' | 'admin' | 'privacy' | 'terms' | 'pay';
 
 function getRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') return 'home';
@@ -36,6 +37,7 @@ function getRouteFromLocation(): AppRoute {
   if (path === '/admin' || hash === '#admin') return 'admin';
   if (path === '/privacy' || hash === '#privacy') return 'privacy';
   if (path === '/terms' || hash === '#terms') return 'terms';
+  if (path === '/pay' || hash === '#pay') return 'pay';
   return 'home';
 }
 
@@ -117,6 +119,8 @@ export default function App() {
       document.title = 'Terms of Service — Exact Pay';
     } else if (route === 'admin') {
       document.title = 'Admin Console — Exact Pay';
+    } else if (route === 'pay') {
+      document.title = 'Pay via Exact Pay';
     } else {
       document.title = 'Exact Pay';
     }
@@ -147,7 +151,7 @@ export default function App() {
   const phrases = [
     "Payment Link Generator",
     "Instant UPI QR Code",
-    "No Argues With Anyone",
+    "Zero Payment Errors",
     "Exact Business Pay"
   ];
 
@@ -213,15 +217,9 @@ export default function App() {
       if (!upi) {
         nextErrors.upiId = 'UPI ID is required';
         valid = false;
-      } else if (!upi.includes('@')) {
-        nextErrors.upiId = 'UPI ID must contain a valid handle (e.g. @okaxis)';
+      } else if (!/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]{2,}$/.test(upi)) {
+        nextErrors.upiId = 'Enter a valid UPI ID (e.g. name@okaxis or merchant@upi)';
         valid = false;
-      } else {
-        const parts = upi.split('@');
-        if (parts.length !== 2 || parts[0].length === 0 || parts[1].length === 0) {
-          nextErrors.upiId = 'Please enter a valid UPI address format';
-          valid = false;
-        }
       }
     } else {
       // Bank Account validation
@@ -240,13 +238,25 @@ export default function App() {
       if (!ifsc) {
         nextErrors.ifsc = 'IFSC code is required';
         valid = false;
-      } else if (ifsc.length !== 11) {
-        nextErrors.ifsc = 'IFSC code must be exactly 11 characters long';
+      } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
+        nextErrors.ifsc = 'Enter a valid 11-character IFSC code (e.g. SBIN0001234)';
         valid = false;
       }
 
       if (!name) {
         nextErrors.payeeName = 'Payee name is required for direct bank transfers';
+        valid = false;
+      }
+    }
+
+    const amtStr = (formData.amount || '').trim();
+    if (amtStr) {
+      const parsedAmt = Number(amtStr);
+      if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
+        nextErrors.amount = 'Amount must be greater than ₹0';
+        valid = false;
+      } else if (parsedAmt > 100000) {
+        nextErrors.amount = 'UPI limit allows up to ₹1,00,000 per transaction';
         valid = false;
       }
     }
@@ -267,6 +277,10 @@ export default function App() {
 
   if (route === 'privacy' || route === 'terms') {
     return <LegalPage page={route} onNavigate={navigateTo} />;
+  }
+
+  if (route === 'pay') {
+    return <PayPage onBackHome={() => navigateTo('home')} />;
   }
 
   return (
@@ -372,19 +386,21 @@ export default function App() {
 
           {/* Action Buttons (Desktop) */}
           <div className="hidden md:flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => openPaymentModal('support')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-rose-200 dark:border-rose-900/60 bg-rose-50/70 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 font-semibold text-xs transition-all cursor-pointer"
-            >
-              <Heart className="w-3.5 h-3.5 fill-current" />
-              <span>Support</span>
-            </button>
+            {!isPro && (
+              <button
+                type="button"
+                onClick={() => openPaymentModal('status')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/50 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-xs transition-all cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restore Pro</span>
+              </button>
+            )}
 
             <button
               type="button"
               onClick={() => openPaymentModal('pro')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer border ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer border whitespace-nowrap ${
                 isPro
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                   : 'bg-amber-500/15 hover:bg-amber-500 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:text-white'
@@ -396,7 +412,7 @@ export default function App() {
 
             <a
               href="#payment-generator-form"
-              className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-5 py-2 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 text-xs tracking-wide flex items-center gap-1"
+              className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-5 py-2 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 text-xs tracking-wide flex items-center gap-1 whitespace-nowrap"
             >
               Generate Free →
             </a>
@@ -464,12 +480,12 @@ export default function App() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  openPaymentModal('support');
+                  openPaymentModal('status');
                 }}
-                className="py-2.5 px-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Heart className="w-3.5 h-3.5 fill-current" />
-                <span>Support Us</span>
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restore Pro</span>
               </button>
             </div>
 
@@ -528,6 +544,7 @@ export default function App() {
               isValid={isValid}
               isPro={isPro}
               onOpenProCheckout={() => openPaymentModal('pro')}
+              onOpenRestorePro={() => openPaymentModal('status')}
             />
           </div>
 
@@ -548,8 +565,8 @@ export default function App() {
 
       {/* Footer */}
       <Footer
-        onOpenSupport={() => openPaymentModal('support')}
         onOpenPro={() => openPaymentModal('pro')}
+        onOpenRestorePro={() => openPaymentModal('status')}
         onOpenAdmin={() => navigateTo('admin')}
         onOpenPrivacy={() => navigateTo('privacy')}
         onOpenTerms={() => navigateTo('terms')}

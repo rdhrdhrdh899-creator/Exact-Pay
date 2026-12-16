@@ -2,7 +2,7 @@ import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { QRCodeToDataURLOptions } from 'qrcode';
 import QRCode from 'qrcode';
 import { PaymentData, TabType } from '../types';
-import { generateUpiUrl, qrThemes, downloadStyledQR } from '../utils';
+import { generateUpiUrl, generateShareablePayUrl, qrThemes, downloadStyledQR } from '../utils';
 import { Copy, Check, Download, Share2, Palette, Landmark, ShieldCheck, Crown, Lock, ImagePlus, Trash2, Printer } from 'lucide-react';
 
 interface QRResultProps {
@@ -11,12 +11,13 @@ interface QRResultProps {
   isValid: boolean;
   isPro: boolean;
   onOpenProCheckout: () => void;
+  onOpenRestorePro: () => void;
 }
 
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2MB
 
-export default function QRResult({ activeTab, formData, isValid, isPro, onOpenProCheckout }: QRResultProps) {
+export default function QRResult({ activeTab, formData, isValid, isPro, onOpenProCheckout, onOpenRestorePro }: QRResultProps) {
   const [selectedThemeId, setSelectedThemeId] = useState('emerald');
   const [qrBase64, setQrBase64] = useState<string>('');
   const [copied, setCopied] = useState(false);
@@ -28,6 +29,7 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
   const logoInputRef = useRef<HTMLInputElement | null>(null);
 
   const upiUrl = generateUpiUrl(activeTab, formData);
+  const shareablePayUrl = generateShareablePayUrl(activeTab, formData, selectedThemeId);
   const activeTheme = qrThemes.find((t) => t.id === selectedThemeId) || qrThemes[0];
 
   // Re-generate raw QR code image when parameters change
@@ -58,7 +60,7 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
 
   const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(upiUrl);
+      await navigator.clipboard.writeText(shareablePayUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
@@ -130,23 +132,20 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
 
   const handleShare = async () => {
     if (!isValid) return;
-    
-    // Fallback: If Web Share API is available, use it. Otherwise, fallback to copying link.
+
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Pay via Exact Pay',
-          text: `Scan or click this link to pay ${formData.payeeName || 'via UPI'}:\n\n${upiUrl}`,
-          url: window.location.origin,
+          title: `Pay ${formData.payeeName || 'via Exact Pay'}`,
+          text: `Scan or open this link to pay ${formData.payeeName || 'via UPI'}:`,
+          url: shareablePayUrl,
         });
       } catch (err) {
-        // Log unless user aborted
         if ((err as Error).name !== 'AbortError') {
           console.error('Error sharing link', err);
         }
       }
     } else {
-      // Fallback: copy link and show small toast/indicator
       await handleCopyLink();
       setShareSuccess(true);
       setTimeout(() => setShareSuccess(false), 2000);
@@ -391,28 +390,39 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
                 )}
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={onOpenProCheckout}
-                className="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 flex items-center justify-between gap-2 text-left transition-all cursor-pointer group"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                    <Crown className="w-4 h-4" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
-                      Add Your Shop Logo & 2x HD Print Standee
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Unlock Pro Themes + Watermark-Free PNG via Direct UPI
-                    </p>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={onOpenProCheckout}
+                  className="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 flex items-center justify-between gap-2 text-left transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                      <Crown className="w-4 h-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                        Add Your Shop Logo &amp; 2x HD Print Standee
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Unlock Pro Themes + Watermark-Free PNG via Direct UPI
+                      </p>
+                    </div>
                   </div>
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold flex-shrink-0 group-hover:scale-105 transition-transform">
+                    Go Pro →
+                  </span>
+                </button>
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={onOpenRestorePro}
+                    className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    Already paid? Restore Pro with 12-digit UTR
+                  </button>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold flex-shrink-0 group-hover:scale-105 transition-transform">
-                  Go Pro →
-                </span>
-              </button>
+              </div>
             )}
           </div>
         </div>

@@ -174,18 +174,16 @@ export default function AdminDashboard({
     let pendingCount = 0;
     let approvedRevenue = 0;
     let approvedProCount = 0;
-    let approvedSupportTotal = 0;
 
     for (const r of requests) {
       if (r.status === 'pending') pendingCount++;
       if (r.status === 'approved') {
         approvedRevenue += Number(r.amount) || 0;
         if (r.purpose === 'pro') approvedProCount++;
-        if (r.purpose === 'support') approvedSupportTotal += Number(r.amount) || 0;
       }
     }
 
-    return { pendingCount, approvedRevenue, approvedProCount, approvedSupportTotal };
+    return { pendingCount, approvedRevenue, approvedProCount };
   }, [requests]);
 
   const filteredRequests = useMemo(() => {
@@ -471,7 +469,7 @@ export default function AdminDashboard({
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
         {/* KPI Summary Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase">
               <span>Pending Review</span>
@@ -499,16 +497,6 @@ export default function AdminDashboard({
             </div>
             <p className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
               {stats.approvedProCount}
-            </p>
-          </div>
-
-          <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase">
-              <span>Support Tips</span>
-              <Heart className="w-4 h-4 text-rose-500" />
-            </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-display font-extrabold text-slate-900 dark:text-white">
-              ₹{stats.approvedSupportTotal.toLocaleString('en-IN')}
             </p>
           </div>
         </div>

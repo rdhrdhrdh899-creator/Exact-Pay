@@ -1,16 +1,16 @@
-import { Shield, Sparkles, Github, Twitter, Linkedin, Activity, Heart, Crown, Lock } from 'lucide-react';
+import { Shield, Sparkles, Github, Crown, Lock, RotateCcw } from 'lucide-react';
 
 interface FooterProps {
-  onOpenSupport: () => void;
   onOpenPro: () => void;
+  onOpenRestorePro: () => void;
   onOpenAdmin: () => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
 }
 
 export default function Footer({
-  onOpenSupport,
   onOpenPro,
+  onOpenRestorePro,
   onOpenAdmin,
   onOpenPrivacy,
   onOpenTerms,
@@ -80,16 +80,8 @@ export default function Footer({
               Free, fast, and secure client-side UPI QR code and payment link generator. Powering merchants, creators, and freelancers with custom offline-first pay templates.
             </p>
 
-            {/* Social handles & Support CTA */}
+            {/* Go Pro, Restore Pro & GitHub */}
             <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={onOpenSupport}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500 text-rose-300 hover:text-white border border-rose-500/30 text-xs font-bold transition-all duration-300 cursor-pointer"
-              >
-                <Heart className="w-3.5 h-3.5 fill-current" />
-                <span>Support Exact Pay (UPI)</span>
-              </button>
               <button
                 type="button"
                 onClick={onOpenPro}
@@ -98,14 +90,22 @@ export default function Footer({
                 <Crown className="w-3.5 h-3.5" />
                 <span>Unlock Pro</span>
               </button>
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400" aria-label="GitHub">
+              <button
+                type="button"
+                onClick={onOpenRestorePro}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-emerald-600 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition-all duration-300 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restore Pro (UTR)</span>
+              </button>
+              <a
+                href="https://github.com/rdhrdhrdh899-creator"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400"
+                aria-label="GitHub"
+              >
                 <Github className="w-4 h-4" />
-              </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400" aria-label="Twitter">
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400" aria-label="LinkedIn">
-                <Linkedin className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -216,25 +216,10 @@ export default function Footer({
             </div>
           </div>
 
-          {/* Live system status indicator */}
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-emerald-500" />
-              <span className="text-slate-400 flex items-center gap-1.5">
-                Status: 
-                <span className="flex items-center gap-1 text-emerald-400 font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse inline-block" />
-                  All Systems Operational
-                </span>
-              </span>
-            </div>
-            
-            <div className="hidden sm:flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="flex items-center gap-1 text-slate-400">
-                Created with <Heart className="w-3 h-3 text-red-500 fill-red-500 animate-pulse" /> for India
-              </span>
-            </div>
+          {/* Made for India */}
+          <div className="flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-slate-400">Built for India UPI Payments</span>
           </div>
 
         </div>

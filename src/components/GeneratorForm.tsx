@@ -1,6 +1,6 @@
 import React from 'react';
 import { TabType, PaymentData } from '../types';
-import { CreditCard, Landmark, User, DollarSign, FileText, AlertCircle } from 'lucide-react';
+import { CreditCard, Landmark, User, IndianRupee, FileText, AlertCircle } from 'lucide-react';
 
 interface GeneratorFormProps {
   activeTab: TabType;
@@ -29,11 +29,13 @@ export default function GeneratorForm({
       } else if (name === 'accountNo') {
         newValue = value.replace(/[^0-9]/g, '');
       } else if (name === 'amount') {
-        // Allow numbers and single decimal point
+        // Allow numbers and single decimal point with max 2 decimal places
         newValue = value.replace(/[^0-9.]/g, '');
-        const dots = newValue.split('.').length - 1;
-        if (dots > 1) {
-          // If multiple dots, keep original
+        const parts = newValue.split('.');
+        if (parts.length > 2) {
+          return prev;
+        }
+        if (parts[1] && parts[1].length > 2) {
           return prev;
         }
       }
@@ -96,7 +98,7 @@ export default function GeneratorForm({
                 name="upiId"
                 value={formData.upiId}
                 onChange={handleInputChange}
-                placeholder="e.g. 123456789@upi"
+                placeholder="e.g. yourname@okaxis"
                 className={`w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-950/40 border rounded-2xl text-slate-950 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 font-mono text-sm focus:outline-none focus:ring-2 transition-all duration-300 ${
                   errors.upiId
                     ? 'border-red-500/50 focus:ring-red-500/20'
@@ -163,7 +165,7 @@ export default function GeneratorForm({
                   name="ifsc"
                   value={formData.ifsc || ''}
                   onChange={handleInputChange}
-                  placeholder="e.g. SBI0001234"
+                  placeholder="e.g. SBIN0001234"
                   className={`w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-950/40 border rounded-2xl text-slate-950 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 font-mono text-sm focus:outline-none focus:ring-2 transition-all duration-300 ${
                     errors.ifsc
                       ? 'border-red-500/50 focus:ring-red-500/20'
@@ -221,21 +223,33 @@ export default function GeneratorForm({
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                <DollarSign className="w-5 h-5" />
+                <IndianRupee className="w-5 h-5" />
               </div>
               <input
                 type="text"
+                inputMode="decimal"
                 id="amount"
                 name="amount"
                 value={formData.amount}
                 onChange={handleInputChange}
-                placeholder="e.g. ₹ 99.00"
-                className="w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800/80 rounded-2xl text-slate-950 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 font-mono text-sm focus:outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/10 transition-all duration-300"
+                placeholder="e.g. 99.00"
+                className={`w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-950/40 border rounded-2xl text-slate-950 dark:text-white placeholder-slate-400 dark:placeholder-slate-600 font-mono text-sm focus:outline-none focus:ring-2 transition-all duration-300 ${
+                  errors.amount
+                    ? 'border-red-500/50 focus:ring-red-500/20'
+                    : 'border-slate-200 dark:border-slate-800/80 focus:border-emerald-500/50 focus:ring-emerald-500/10'
+                }`}
               />
             </div>
-            <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
-              Leave blank to let customers enter any amount they want.
-            </p>
+            {errors.amount ? (
+              <p className="mt-2 text-xs text-red-500 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>{errors.amount}</span>
+              </p>
+            ) : (
+              <p className="mt-2 text-[11px] text-slate-400 dark:text-slate-500">
+                Leave blank to let customers enter any amount (up to ₹1,00,000).
+              </p>
+            )}
           </div>
 
           {/* Note */}

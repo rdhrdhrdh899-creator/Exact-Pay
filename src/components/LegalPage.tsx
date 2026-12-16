@@ -118,10 +118,10 @@ export default function LegalPage({ page, onNavigate }: LegalPageProps) {
 
               <section className="py-7">
                 <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-2.5">
-                  02. Voluntary Pro Unlock &amp; Support Verification Records
+                  02. Exact Pay Pro Verification Records
                 </h2>
                 <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  If you choose to unlock Pro features or send a voluntary support contribution via UPI and submit a 12-digit UTR reference through the verification modal, we store only the information you submit (payer name, contact email or phone number, payment amount, purpose, and UTR reference) in Google Cloud Firestore. This data is used strictly to manually verify your UPI payment and enable Pro status.
+                  If you choose to unlock Exact Pay Pro features via UPI and submit a 12-digit UTR reference through the verification modal, we store only the information you submit (payer name, contact email or phone number, payment amount, and UTR reference) in Google Cloud Firestore. This data is used strictly to manually verify your UPI payment and enable Pro status.
                 </p>
               </section>
 
@@ -181,10 +181,10 @@ export default function LegalPage({ page, onNavigate }: LegalPageProps) {
 
               <section className="py-7">
                 <h2 className="font-display text-lg font-bold text-slate-900 dark:text-white mb-2.5">
-                  03. Pro Unlock &amp; Support Contributions
+                  03. Exact Pay Pro Access
                 </h2>
                 <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Optional Pro unlocks and support tips are paid directly via UPI and reviewed manually using your submitted 12-digit UTR reference. Submitting fabricated, duplicate, or unverifiable UTR numbers may result in denial or revocation of Pro access without notice.
+                  Optional Pro upgrades are paid directly via UPI and reviewed manually using your submitted 12-digit UTR reference. Submitting fabricated, duplicate, or unverifiable UTR numbers may result in denial or revocation of Pro access without notice.
                 </p>
               </section>
 

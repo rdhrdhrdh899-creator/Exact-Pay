@@ -133,6 +133,43 @@ export function generateUpiUrl(tab: 'upi' | 'bank', data: PaymentData): string {
   return `upi://pay?${params.join('&')}`;
 }
 
+export function generateShareablePayUrl(
+  tab: 'upi' | 'bank',
+  data: PaymentData,
+  themeId = 'emerald'
+): string {
+  const origin =
+    typeof window !== 'undefined' && window.location?.origin
+      ? window.location.origin
+      : 'https://exact-pay.vercel.app';
+
+  const pa =
+    tab === 'upi'
+      ? data.upiId.trim()
+      : `${(data.accountNo || '').trim()}@${(data.ifsc || '').trim().toUpperCase()}.ifsc.npci`;
+
+  const params = new URLSearchParams();
+  params.set('pa', pa);
+
+  const name = (data.payeeName || '').trim();
+  if (name) params.set('pn', name);
+
+  const amt = (data.amount || '').trim();
+  if (amt) {
+    const num = parseFloat(amt);
+    params.set('am', !isNaN(num) ? num.toFixed(2) : amt);
+  }
+
+  const note = (data.note || '').trim();
+  if (note) params.set('tn', note);
+
+  if (themeId && themeId !== 'emerald') {
+    params.set('t', themeId);
+  }
+
+  return `${origin}/pay?${params.toString()}`;
+}
+
 export interface DownloadQROptions {
   customLogoDataUrl?: string | null;
   highResNoWatermark?: boolean;
@@ -364,52 +401,108 @@ export async function downloadStyledQR(
     }
   }
 
-  // 7. Draw Transaction / Payee details text below the QR card
+  // 7. Draw Transaction / Payee details text below the QR card (with auto-sizing & wrapping so long names never clip)
+  const drawFittedLine = (
+    text: string,
+    centerX: number,
+    y: number,
+    maxWidth: number,
+    weight: string,
+    startSize: number,
+    minSize: number,
+    family: string
+  ) => {
+    let size = startSize;
+    ctx.font = `${weight} ${size}px ${family}`;
+    while (size > minSize && ctx.measureText(text).width > maxWidth) {
+      size -= 2;
+      ctx.font = `${weight} ${size}px ${family}`;
+    }
+    let output = text;
+    if (ctx.measureText(output).width > maxWidth) {
+      while (output.length > 3 && ctx.measureText(`${output}...`).width > maxWidth) {
+        output = output.slice(0, -1);
+      }
+      output = `${output}...`;
+    }
+    ctx.fillText(output, centerX, y);
+  };
+
+  const maxTextWidth = canvasWidth - 100;
   const textStartY = 780;
   ctx.fillStyle = theme.id === 'minimal' ? '#1e293b' : '#ffffff';
 
   // Payee Name
-  if (data.payeeName) {
-    ctx.font = 'bold 36px "Inter", sans-serif';
-    ctx.fillText(data.payeeName.trim(), canvasWidth / 2, textStartY);
-  } else {
-    ctx.font = 'bold 36px "Inter", sans-serif';
-    ctx.fillText('UPI Payment', canvasWidth / 2, textStartY);
-  }
+  const payeeLabel = data.payeeName ? data.payeeName.trim() : 'UPI Payment';
+  drawFittedLine(
+    payeeLabel,
+    canvasWidth / 2,
+    textStartY,
+    maxTextWidth,
+    'bold',
+    36,
+    22,
+    '"Inter", sans-serif'
+  );
 
   // UPI ID or Account Details
-  ctx.font = '500 24px "JetBrains Mono", monospace';
   ctx.fillStyle = theme.id === 'minimal' ? '#475569' : 'rgba(255, 255, 255, 0.9)';
-  
-  if (tab === 'upi') {
-    ctx.fillText(data.upiId.trim(), canvasWidth / 2, textStartY + 45);
-  } else {
-    const hiddenAcc = (data.accountNo || '').trim();
-    const maskedAcc = hiddenAcc.length > 4 
-      ? 'XXXXXX' + hiddenAcc.substring(hiddenAcc.length - 4)
-      : hiddenAcc;
-    ctx.fillText(`A/C: ${maskedAcc} • IFSC: ${(data.ifsc || '').trim().toUpperCase()}`, canvasWidth / 2, textStartY + 45);
-  }
+  const accountLabel =
+    tab === 'upi'
+      ? data.upiId.trim()
+      : (() => {
+          const hiddenAcc = (data.accountNo || '').trim();
+          const maskedAcc =
+            hiddenAcc.length > 4
+              ? 'XXXXXX' + hiddenAcc.substring(hiddenAcc.length - 4)
+              : hiddenAcc;
+          return `A/C: ${maskedAcc} • IFSC: ${(data.ifsc || '').trim().toUpperCase()}`;
+        })();
+  drawFittedLine(
+    accountLabel,
+    canvasWidth / 2,
+    textStartY + 45,
+    maxTextWidth,
+    '500',
+    24,
+    15,
+    '"JetBrains Mono", monospace'
+  );
 
   // Amount & Note row (if available)
   let extraInfoY = textStartY + 100;
   if (data.amount) {
-    ctx.font = '800 48px "Space Grotesk", sans-serif';
     ctx.fillStyle = theme.id === 'minimal' ? '#0f172a' : '#ffffff';
-    
     const formattedAmount = parseFloat(data.amount);
-    const amountText = !isNaN(formattedAmount) 
+    const amountText = !isNaN(formattedAmount)
       ? `₹${formattedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
       : `₹${data.amount}`;
-    
-    ctx.fillText(amountText, canvasWidth / 2, extraInfoY);
+
+    drawFittedLine(
+      amountText,
+      canvasWidth / 2,
+      extraInfoY,
+      maxTextWidth,
+      '800',
+      48,
+      28,
+      '"Space Grotesk", sans-serif'
+    );
     extraInfoY += 50;
   }
 
   if (data.note) {
-    ctx.font = 'italic 22px "Inter", sans-serif';
     ctx.fillStyle = theme.id === 'minimal' ? '#64748b' : 'rgba(255, 255, 255, 0.7)';
-    ctx.fillText(`"${data.note}"`, canvasWidth / 2, extraInfoY);
+    drawFittedLine(
+      `"${data.note.trim()}"`,
+      canvasWidth / 2,
+      extraInfoY,
+      maxTextWidth,
+      'italic',
+      22,
+      15,
+      '"Inter", sans-serif'
+    );
   }
 
   // 8. Draw "by Exact Pay" Branding at the very bottom (omitted for Pro clean print standee)

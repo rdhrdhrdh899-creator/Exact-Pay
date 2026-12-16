@@ -3,7 +3,6 @@ import QRCode from 'qrcode';
 import {
   X,
   Crown,
-  Heart,
   ShieldCheck,
   Check,
   Copy,
@@ -20,7 +19,7 @@ import {
   ExternalLink,
   RefreshCw,
 } from 'lucide-react';
-import { MerchantConfig, PaymentPurpose, UtrStatusRecord } from '../types';
+import { MerchantConfig, UtrStatusRecord } from '../types';
 import {
   buildMerchantUpiUri,
   checkUtrStatus,
@@ -30,7 +29,7 @@ import {
   UTR_REGEX,
 } from '../services/paymentService';
 
-export type ModalTab = 'pro' | 'support' | 'status';
+export type ModalTab = 'pro' | 'status';
 
 interface UpiPaymentModalProps {
   isOpen: boolean;
@@ -43,8 +42,6 @@ interface UpiPaymentModalProps {
   onProApproved: (record: UtrStatusRecord) => void;
 }
 
-const SUPPORT_PRESETS = [10, 50, 100, 500];
-
 export default function UpiPaymentModal({
   isOpen,
   initialTab,
@@ -56,7 +53,6 @@ export default function UpiPaymentModal({
   onProApproved,
 }: UpiPaymentModalProps) {
   const [activeTab, setActiveTab] = useState<ModalTab>(initialTab);
-  const [supportAmount, setSupportAmount] = useState<string>('50');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [upiCopied, setUpiCopied] = useState(false);
 
@@ -86,14 +82,8 @@ export default function UpiPaymentModal({
     }
   }, [isOpen, initialTab, trackedUtr]);
 
-  const activePurpose: PaymentPurpose = activeTab === 'support' ? 'support' : 'pro';
-  const activeAmount =
-    activePurpose === 'pro'
-      ? merchantConfig.proPriceInr
-      : Math.max(0, Number(supportAmount) || 0);
-
-  const upiNote =
-    activePurpose === 'pro' ? 'Exact Pay Pro Unlock' : 'Support Exact Pay';
+  const activeAmount = merchantConfig.proPriceInr;
+  const upiNote = 'Exact Pay Pro Unlock';
   const upiUri =
     activeAmount >= 1
       ? buildMerchantUpiUri(merchantConfig, activeAmount, upiNote)
@@ -177,10 +167,6 @@ export default function UpiPaymentModal({
       setFormError('Please enter the exact 12-digit UTR / UPI Reference Number.');
       return;
     }
-    if (activePurpose === 'support' && (activeAmount < 10 || activeAmount > 50000)) {
-      setFormError('Support amount must be between ₹10 and ₹50,000.');
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -188,7 +174,7 @@ export default function UpiPaymentModal({
         utr: cleanUtr,
         payerName: payerName.trim(),
         contact: contact.trim(),
-        purpose: activePurpose,
+        purpose: 'pro',
         amount: activeAmount,
         upiIdPaidTo: merchantConfig.upiId,
       });
@@ -263,7 +249,7 @@ export default function UpiPaymentModal({
           <X className="w-5 h-5" />
         </button>
 
-        {/* Header & 3-Way Tab Switcher */}
+        {/* Header & 2-Way Tab Switcher */}
         <div className="p-5 sm:p-6 pb-4 bg-gradient-to-b from-emerald-50/70 to-transparent dark:from-emerald-950/25 dark:to-transparent border-b border-slate-100 dark:border-slate-800/80">
           <div className="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/90 mb-4 gap-1">
             <button
@@ -284,21 +270,6 @@ export default function UpiPaymentModal({
             <button
               type="button"
               onClick={() => {
-                setActiveTab('support');
-                setFormError(null);
-              }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeTab === 'support'
-                  ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
-              }`}
-            >
-              <Heart className="w-3.5 h-3.5" />
-              <span>Support Us</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
                 setActiveTab('status');
                 setStatusError(null);
               }}
@@ -309,7 +280,7 @@ export default function UpiPaymentModal({
               }`}
             >
               <Search className="w-3.5 h-3.5" />
-              <span>Check UTR</span>
+              <span>Restore Pro / Check UTR</span>
             </button>
           </div>
 
@@ -338,55 +309,6 @@ export default function UpiPaymentModal({
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
                   <Printer className="w-3.5 h-3.5 text-teal-500 flex-shrink-0" />
                   <span>2x HD No Watermark</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'support' && (
-            <div>
-              <h2
-                id="upi-payment-modal-title"
-                className="text-xl font-display font-extrabold text-slate-900 dark:text-white flex items-center gap-2"
-              >
-                <span>Support Exact Pay</span>
-                <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Scan & pay directly via UPI (0% fees), then submit your 12-digit UTR below.
-              </p>
-
-              <div className="mt-3 grid grid-cols-5 gap-2">
-                {SUPPORT_PRESETS.map((preset) => {
-                  const selected = Number(supportAmount) === preset;
-                  return (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setSupportAmount(String(preset))}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                        selected
-                          ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
-                          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400'
-                      }`}
-                    >
-                      ₹{preset}
-                    </button>
-                  );
-                })}
-                <div className="relative">
-                  <span className="absolute left-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                    ₹
-                  </span>
-                  <input
-                    type="number"
-                    min={10}
-                    max={50000}
-                    value={supportAmount}
-                    onChange={(e) => setSupportAmount(e.target.value)}
-                    aria-label="Custom support amount"
-                    className="w-full pl-5 pr-1.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
-                  />
                 </div>
               </div>
             </div>
@@ -557,6 +479,11 @@ export default function UpiPaymentModal({
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 All Pro themes, custom business logo embedding, and 2x HD watermark-free downloads are unlocked.
               </p>
+              {trackedUtr && (
+                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-2">
+                  Active UTR: <span className="font-bold text-slate-700 dark:text-slate-200">{trackedUtr}</span>
+                </p>
+              )}
             </div>
             <div className="flex gap-2 justify-center">
               <button
@@ -568,10 +495,10 @@ export default function UpiPaymentModal({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('support')}
+                onClick={() => setActiveTab('status')}
                 className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Leave a Support Tip
+                View UTR Status
               </button>
             </div>
           </div>
@@ -740,11 +667,7 @@ export default function UpiPaymentModal({
               <button
                 type="submit"
                 disabled={submitting || utrInput.length !== 12 || activeAmount < 1}
-                className={`w-full py-3 px-4 rounded-xl font-bold text-sm text-white shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
-                  activePurpose === 'pro'
-                    ? 'bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-amber-500/25'
-                    : 'bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-emerald-500/25'
-                }`}
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-amber-500/25"
               >
                 {submitting ? (
                   <>
@@ -753,13 +676,9 @@ export default function UpiPaymentModal({
                   </>
                 ) : (
                   <>
-                    {activePurpose === 'pro' ? (
-                      <Sparkles className="w-4 h-4" />
-                    ) : (
-                      <Heart className="w-4 h-4" />
-                    )}
+                    <Sparkles className="w-4 h-4" />
                     <span>
-                      Submit UTR for ₹{activeAmount.toLocaleString('en-IN')} Approval
+                      Submit UTR for ₹{activeAmount.toLocaleString('en-IN')} Pro Approval
                     </span>
                   </>
                 )}
