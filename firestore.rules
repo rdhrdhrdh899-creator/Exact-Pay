@@ -38,7 +38,7 @@ service cloud.firestore {
     function isAdmin() {
       return isSignedIn() && (
         (request.auth.token.email == 'rdhrdhrdh89.9@gmail.com' && request.auth.token.email_verified == true) ||
-        (request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.uid)))
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
@@ -174,7 +174,7 @@ service cloud.firestore {
 
     // --- Collection 4: Admin Roster (/admins/{uid}) ---
     match /admins/{uid} {
-      allow get: if isValidId(uid) && isAdmin();
+      allow get: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid));
       allow list: if isAdmin();
       allow create: if isValidId(uid)
         && isValidAdminUser(incoming())

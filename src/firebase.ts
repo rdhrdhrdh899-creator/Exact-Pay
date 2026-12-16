@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   getAuth,
+  GoogleAuthProvider,
   setPersistence,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
@@ -15,6 +16,12 @@ setPersistence(auth, browserLocalPersistence).catch(() => {
 });
 
 export const ADMIN_EMAIL = 'rdhrdhrdh89.9@gmail.com';
+
+export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({
+  prompt: 'select_account',
+  login_hint: ADMIN_EMAIL,
+});
 
 export enum OperationType {
   CREATE = 'create',

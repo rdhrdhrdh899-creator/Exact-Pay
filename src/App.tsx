@@ -10,6 +10,7 @@ import FaqAccordion from './components/FaqAccordion';
 import Footer from './components/Footer';
 import UpiPaymentModal, { ModalTab } from './components/UpiPaymentModal';
 import AdminDashboard from './components/AdminDashboard';
+import LegalPage from './components/LegalPage';
 import {
   DEFAULT_MERCHANT_CONFIG,
   UTR_REGEX,
@@ -26,16 +27,20 @@ import {
 
 const LAST_UTR_STORAGE_KEY = 'exactpay_last_utr';
 
-function isAdminPath(): boolean {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.location.pathname.replace(/\/+$/, '') === '/admin' ||
-    window.location.hash === '#admin'
-  );
+type AppRoute = 'home' | 'admin' | 'privacy' | 'terms';
+
+function getRouteFromLocation(): AppRoute {
+  if (typeof window === 'undefined') return 'home';
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const hash = window.location.hash;
+  if (path === '/admin' || hash === '#admin') return 'admin';
+  if (path === '/privacy' || hash === '#privacy') return 'privacy';
+  if (path === '/terms' || hash === '#terms') return 'terms';
+  return 'home';
 }
 
 export default function App() {
-  const [adminView, setAdminView] = useState<boolean>(() => isAdminPath());
+  const [route, setRoute] = useState<AppRoute>(() => getRouteFromLocation());
   const [activeTab, setActiveTab] = useState<TabType>('upi');
   const [formData, setFormData] = useState<PaymentData>({
     upiId: '',
@@ -69,17 +74,13 @@ export default function App() {
     setPaymentModalOpen(true);
   };
 
-  const navigateToAdmin = () => {
-    window.history.pushState({}, '', '/admin');
-    setAdminView(true);
+  const navigateTo = useCallback((nextRoute: AppRoute) => {
+    const nextPath =
+      nextRoute === 'home' ? '/' : `/${nextRoute}`;
+    window.history.pushState({}, '', nextPath);
+    setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const exitAdmin = () => {
-    window.history.pushState({}, '', '/');
-    setAdminView(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
   const handleUtrTracked = useCallback((utr: string) => {
     if (!UTR_REGEX.test(utr)) return;
@@ -97,9 +98,9 @@ export default function App() {
     }
   }, []);
 
-  // Listen to browser back/forward for /admin SPA route
+  // Listen to browser back/forward for SPA routes (/admin, /privacy, /terms)
   useEffect(() => {
-    const onPopState = () => setAdminView(isAdminPath());
+    const onPopState = () => setRoute(getRouteFromLocation());
     window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onPopState);
     return () => {
@@ -107,6 +108,19 @@ export default function App() {
       window.removeEventListener('hashchange', onPopState);
     };
   }, []);
+
+  // Keep page title aligned with current view
+  useEffect(() => {
+    if (route === 'privacy') {
+      document.title = 'Privacy Policy — Exact Pay';
+    } else if (route === 'terms') {
+      document.title = 'Terms of Service — Exact Pay';
+    } else if (route === 'admin') {
+      document.title = 'Admin Console — Exact Pay';
+    } else {
+      document.title = 'Exact Pay';
+    }
+  }, [route]);
 
   // Load merchant UPI config (default hellodinesh@nyes) and verify any previously submitted UTR directly with Firestore
   useEffect(() => {
@@ -241,14 +255,18 @@ export default function App() {
     setIsValid(valid);
   }, [formData, activeTab]);
 
-  if (adminView) {
+  if (route === 'admin') {
     return (
       <AdminDashboard
         merchantConfig={merchantConfig}
         onMerchantConfigUpdated={setMerchantConfig}
-        onExitAdmin={exitAdmin}
+        onExitAdmin={() => navigateTo('home')}
       />
     );
+  }
+
+  if (route === 'privacy' || route === 'terms') {
+    return <LegalPage page={route} onNavigate={navigateTo} />;
   }
 
   return (
@@ -532,7 +550,9 @@ export default function App() {
       <Footer
         onOpenSupport={() => openPaymentModal('support')}
         onOpenPro={() => openPaymentModal('pro')}
-        onOpenAdmin={navigateToAdmin}
+        onOpenAdmin={() => navigateTo('admin')}
+        onOpenPrivacy={() => navigateTo('privacy')}
+        onOpenTerms={() => navigateTo('terms')}
       />
 
       {/* Dynamic UPI QR & 12-Digit UTR Verification Modal */}

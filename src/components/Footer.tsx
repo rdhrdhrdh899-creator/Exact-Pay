@@ -4,9 +4,17 @@ interface FooterProps {
   onOpenSupport: () => void;
   onOpenPro: () => void;
   onOpenAdmin: () => void;
+  onOpenPrivacy: () => void;
+  onOpenTerms: () => void;
 }
 
-export default function Footer({ onOpenSupport, onOpenPro, onOpenAdmin }: FooterProps) {
+export default function Footer({
+  onOpenSupport,
+  onOpenPro,
+  onOpenAdmin,
+  onOpenPrivacy,
+  onOpenTerms,
+}: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   // Scroll smoothly to any page section by ID
@@ -134,6 +142,32 @@ export default function Footer({ onOpenSupport, onOpenPro, onOpenAdmin }: Footer
                   </button>
                 </li>
                 <li>
+                  <a
+                    href="/privacy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenPrivacy();
+                    }}
+                    className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1 group"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500 transition-all duration-300" />
+                    <span>Privacy Policy</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/terms"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenTerms();
+                    }}
+                    className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1 group"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/0 group-hover:bg-emerald-500 transition-all duration-300" />
+                    <span>Terms of Service</span>
+                  </a>
+                </li>
+                <li>
                   <button onClick={onOpenAdmin} className="hover:text-emerald-400 transition-colors duration-200 cursor-pointer flex items-center gap-1.5 text-slate-500">
                     <Lock className="w-3 h-3" />
                     <span>Admin Panel</span>
@@ -151,6 +185,30 @@ export default function Footer({ onOpenSupport, onOpenPro, onOpenAdmin }: Footer
           {/* Copyright Info */}
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
             <p>&copy; {currentYear} Exact Pay. All rights reserved.</p>
+            <span className="hidden sm:inline text-slate-700">|</span>
+            <div className="flex items-center gap-3 text-slate-400">
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenPrivacy();
+                }}
+                className="hover:text-emerald-400 transition-colors"
+              >
+                Privacy Policy
+              </a>
+              <span className="text-slate-700">·</span>
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenTerms();
+                }}
+                className="hover:text-emerald-400 transition-colors"
+              >
+                Terms of Service
+              </a>
+            </div>
             <span className="hidden sm:inline text-slate-700">|</span>
             <div className="flex items-center gap-1 bg-slate-800/40 border border-slate-800/80 rounded-full px-3 py-1">
               <Shield className="w-3 h-3 text-emerald-400" />
