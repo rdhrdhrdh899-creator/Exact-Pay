@@ -41,6 +41,50 @@ const REJECT_PRESETS = [
   'Duplicate or invalid UTR reference',
 ];
 
+function mapAdminAuthError(err: unknown): { message: string; isUnauthorizedDomain: boolean } {
+  const raw = err instanceof Error ? err.message : String(err || '');
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+
+  if (code === 'auth/unauthorized-domain' || raw.includes('unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return {
+      message: `Domain "${host}" is not authorized in Firebase Authentication. Add this domain under Firebase Console -> Authentication -> Settings -> Authorized domains.`,
+      isUnauthorizedDomain: true,
+    };
+  }
+  if (code === 'auth/popup-blocked' || raw.includes('popup-blocked')) {
+    return {
+      message: 'Browser blocked the Google Sign-In popup. Please allow popups for this site and tap Sign In again.',
+      isUnauthorizedDomain: false,
+    };
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return {
+      message: 'Google Sign-In popup was closed before finishing. Please try again.',
+      isUnauthorizedDomain: false,
+    };
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return {
+      message: 'Google Sign-In provider is not enabled in Firebase Console -> Authentication -> Sign-in method.',
+      isUnauthorizedDomain: false,
+    };
+  }
+  if (code === 'auth/network-request-failed') {
+    return {
+      message: 'Network error while signing in. Please check your internet connection and try again.',
+      isUnauthorizedDomain: false,
+    };
+  }
+  return {
+    message: raw || 'Google sign-in failed. Please try again.',
+    isUnauthorizedDomain: false,
+  };
+}
+
 export default function AdminDashboard({
   merchantConfig,
   onMerchantConfigUpdated,
@@ -50,6 +94,8 @@ export default function AdminDashboard({
   const [authReady, setAuthReady] = useState(false);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isUnauthorizedDomainErr, setIsUnauthorizedDomainErr] = useState(false);
+  const [domainCopied, setDomainCopied] = useState(false);
 
   const [activeSection, setActiveSection] = useState<'requests' | 'settings'>('requests');
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | 'all'>('pending');
@@ -156,13 +202,30 @@ export default function AdminDashboard({
 
   const handleAdminSignIn = async () => {
     setAuthError(null);
+    setIsUnauthorizedDomainErr(false);
     setAuthLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Google sign-in was cancelled or failed.'
-      );
+      const mapped = mapAdminAuthError(err);
+      setAuthError(mapped.message);
+      setIsUnauthorizedDomainErr(mapped.isUnauthorizedDomain);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSwitchAccount = async () => {
+    setAuthError(null);
+    setIsUnauthorizedDomainErr(false);
+    setAuthLoading(true);
+    try {
+      await signOut(auth);
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      const mapped = mapAdminAuthError(err);
+      setAuthError(mapped.message);
+      setIsUnauthorizedDomainErr(mapped.isUnauthorizedDomain);
     } finally {
       setAuthLoading(false);
     }
@@ -264,24 +327,53 @@ export default function AdminDashboard({
           </div>
 
           {user && !isAuthorizedAdmin && (
-            <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 space-y-2">
+            <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 space-y-2.5">
               <p className="font-bold">Access Denied</p>
               <p>
-                Signed in as <span className="font-mono">{user.email}</span>, which is not authorized as an Admin.
+                Signed in as <span className="font-mono break-all">{user.email}</span>, which is not authorized. Please sign in with <span className="font-mono font-bold">{ADMIN_EMAIL}</span>.
               </p>
-              <button
-                type="button"
-                onClick={() => signOut(auth)}
-                className="px-3 py-1.5 rounded-lg bg-red-600 text-white font-bold text-xs cursor-pointer"
-              >
-                Sign Out & Switch Account
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSwitchAccount}
+                  disabled={authLoading}
+                  className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer disabled:opacity-60"
+                >
+                  {authLoading ? 'Switching...' : 'Switch Google Account'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => signOut(auth)}
+                  className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold text-xs cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
           )}
 
           {authError && (
-            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400">
-              {authError}
+            <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 text-left space-y-2">
+              <p className="font-medium leading-relaxed">{authError}</p>
+              {isUnauthorizedDomainErr && typeof window !== 'undefined' && (
+                <div className="pt-2 border-t border-red-200/70 dark:border-red-900/40 flex flex-wrap items-center justify-between gap-2">
+                  <code className="text-[11px] font-mono bg-red-100 dark:bg-red-900/50 px-2 py-1 rounded break-all">
+                    {window.location.hostname}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(window.location.hostname);
+                      setDomainCopied(true);
+                      setTimeout(() => setDomainCopied(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px] cursor-pointer"
+                  >
+                    {domainCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                    <span>{domainCopied ? 'Copied!' : 'Copy Domain'}</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
