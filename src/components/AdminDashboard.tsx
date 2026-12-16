@@ -18,7 +18,9 @@ import {
   AlertTriangle,
   Loader2,
   Lock,
+  ExternalLink,
 } from 'lucide-react';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { ADMIN_EMAIL, auth, googleProvider } from '../firebase';
 import { MerchantConfig, PaymentRequestRecord, PaymentStatus } from '../types';
 import {
@@ -356,22 +358,33 @@ export default function AdminDashboard({
             <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 text-left space-y-2">
               <p className="font-medium leading-relaxed">{authError}</p>
               {isUnauthorizedDomainErr && typeof window !== 'undefined' && (
-                <div className="pt-2 border-t border-red-200/70 dark:border-red-900/40 flex flex-wrap items-center justify-between gap-2">
-                  <code className="text-[11px] font-mono bg-red-100 dark:bg-red-900/50 px-2 py-1 rounded break-all">
-                    {window.location.hostname}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(window.location.hostname);
-                      setDomainCopied(true);
-                      setTimeout(() => setDomainCopied(false), 2000);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px] cursor-pointer"
+                <div className="pt-2 border-t border-red-200/70 dark:border-red-900/40 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <code className="text-[11px] font-mono bg-red-100 dark:bg-red-900/50 px-2 py-1 rounded break-all">
+                      {window.location.hostname}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(window.location.hostname);
+                        setDomainCopied(true);
+                        setTimeout(() => setDomainCopied(false), 2000);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px] cursor-pointer"
+                    >
+                      {domainCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{domainCopied ? 'Copied!' : 'Copy Domain'}</span>
+                    </button>
+                  </div>
+                  <a
+                    href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-700 dark:text-red-300 underline hover:opacity-80"
                   >
-                    {domainCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    <span>{domainCopied ? 'Copied!' : 'Copy Domain'}</span>
-                  </button>
+                    <ExternalLink className="w-3 h-3" />
+                    <span>Open Firebase Console ({firebaseConfig.projectId}) → Authorized Domains</span>
+                  </a>
                 </div>
               )}
             </div>
