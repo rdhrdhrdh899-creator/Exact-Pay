@@ -60,6 +60,8 @@ export default function PayPage({ onBackHome }: PayPageProps) {
   }, []);
 
   const activeTheme = qrThemes.find((t) => t.id === parsed.themeId) || qrThemes[0];
+  const isLightThemeCard =
+    activeTheme.id === 'minimal' || activeTheme.id === 'emerald' || activeTheme.id === 'gold-luxe';
 
   useEffect(() => {
     if (!parsed.valid || !parsed.upiUri) {
@@ -71,7 +73,7 @@ export default function PayPage({ onBackHome }: PayPageProps) {
       margin: 1,
       width: 420,
       errorCorrectionLevel: 'M',
-      color: { dark: '#0f172a', light: '#ffffff' },
+      color: { dark: '#09090b', light: '#ffffff' },
     })
       .then((dataUrl) => {
         if (!cancelled) setQrUrl(dataUrl);
@@ -147,26 +149,26 @@ export default function PayPage({ onBackHome }: PayPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans flex flex-col transition-colors duration-300">
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-zinc-950 bg-genz-grid text-zinc-900 dark:text-zinc-100 font-sans flex flex-col transition-colors duration-300">
       {/* Header */}
-      <header className="bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-40">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <header className="bg-[#FAF9F5]/95 dark:bg-zinc-950/95 backdrop-blur-md border-b-2 border-zinc-950 dark:border-zinc-800 sticky top-0 z-40">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               onBackHome();
             }}
-            className="font-display font-black text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+            className="font-display font-extrabold text-xl tracking-tight text-zinc-950 dark:text-white whitespace-nowrap shrink-0"
           >
-            EXACT <span className="text-emerald-600 dark:text-emerald-400">PAY</span>
+            EXACT <span className="text-violet-600 dark:text-[#d4ff00]">PAY</span>
           </a>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
+              className="pop-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 text-xs font-extrabold text-zinc-950 dark:text-white cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Create Your QR</span>
@@ -179,63 +181,66 @@ export default function PayPage({ onBackHome }: PayPageProps) {
       {/* Main Payment Card */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
         {!parsed.valid ? (
-          <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-4 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto">
+          <div className="max-w-md w-full bg-white dark:bg-zinc-900 pop-card rounded-3xl p-8 text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/15 border-2 border-rose-500 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <h1 className="font-display text-xl font-bold text-slate-900 dark:text-white">
+            <h1 className="font-display text-xl font-extrabold text-zinc-950 dark:text-white">
               Invalid or Incomplete Payment Link
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
               This Exact Pay link does not contain a valid UPI ID. Ask the sender for an updated link or generate a new one below.
             </p>
             <button
               type="button"
               onClick={onBackHome}
-              className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors cursor-pointer"
+              className="pop-btn w-full py-3 rounded-xl bg-[#d4ff00] text-zinc-950 text-sm font-extrabold cursor-pointer"
             >
               Go to Exact Pay Generator
             </button>
           </div>
         ) : (
-          <div className="max-w-md w-full space-y-4">
+          <div className="max-w-md w-full space-y-5">
             <div
-              className={`rounded-3xl p-6 sm:p-8 text-center shadow-2xl flex flex-col items-center ${
+              className={`rounded-3xl p-6 sm:p-8 text-center pop-card flex flex-col items-center ${
                 activeTheme.id === 'minimal'
-                  ? 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white'
+                  ? 'bg-[#FAF9F5] text-zinc-950'
+                  : isLightThemeCard
+                  ? `bg-gradient-to-b ${activeTheme.bgGradient} text-zinc-950`
                   : `bg-gradient-to-b ${activeTheme.bgGradient} text-white`
               }`}
             >
-              <div className="w-full flex items-center justify-between mb-5 text-xs font-bold opacity-85">
-                <span className="font-display tracking-tight text-sm">Exact Pay</span>
-                <span className="inline-flex items-center gap-1 uppercase tracking-wider text-[10px]">
+              <div className="w-full flex items-center justify-between mb-5 text-xs font-extrabold opacity-85">
+                <span className="font-display tracking-tight text-sm">EXACT PAY</span>
+                <span className="inline-flex items-center gap-1 tracking-wider text-xs">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Direct UPI
                 </span>
               </div>
 
-              <div className="relative w-full max-w-[250px] aspect-square bg-white rounded-2xl p-4 shadow-lg flex items-center justify-center">
-                <div className="absolute -top-1.5 -left-1.5 w-7 h-7 border-t-[3.5px] border-l-[3.5px] border-red-500 rounded-tl-xl pointer-events-none" />
-                <div className="absolute -top-1.5 -right-1.5 w-7 h-7 border-t-[3.5px] border-r-[3.5px] border-blue-500 rounded-tr-xl pointer-events-none" />
-                <div className="absolute -bottom-1.5 -left-1.5 w-7 h-7 border-b-[3.5px] border-l-[3.5px] border-amber-500 rounded-bl-xl pointer-events-none" />
-                <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 border-b-[3.5px] border-r-[3.5px] border-emerald-500 rounded-br-xl pointer-events-none" />
+              <div className="relative w-full max-w-[250px] aspect-square bg-white rounded-2xl p-4 border-2 border-zinc-950 shadow-[4px_4px_0px_0px_#09090b] flex items-center justify-center">
+                <div className="absolute -top-1.5 -left-1.5 w-7 h-7 border-t-4 border-l-4 border-rose-500 rounded-tl-xl pointer-events-none" />
+                <div className="absolute -top-1.5 -right-1.5 w-7 h-7 border-t-4 border-r-4 border-violet-600 rounded-tr-xl pointer-events-none" />
+                <div className="absolute -bottom-1.5 -left-1.5 w-7 h-7 border-b-4 border-l-4 border-amber-500 rounded-bl-xl pointer-events-none" />
+                <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 border-b-4 border-r-4 border-emerald-500 rounded-br-xl pointer-events-none" />
 
                 {qrUrl ? (
                   <img
                     src={qrUrl}
                     alt={`Scan to pay ${parsed.pn || parsed.pa}`}
                     className="w-full h-full object-contain"
+                    referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <div className="text-xs text-slate-400">Generating QR...</div>
+                  <div className="text-xs font-semibold text-zinc-400">Generating QR...</div>
                 )}
               </div>
 
               <div className="mt-6 space-y-1.5 w-full">
-                <h1 className="text-xl font-bold tracking-tight">
+                <h1 className="font-display text-xl font-extrabold tracking-tight">
                   {parsed.pn || 'UPI Payment'}
                 </h1>
-                <p className="text-xs font-mono opacity-85 break-all">
+                <p className="text-xs font-mono font-semibold opacity-85 break-all">
                   {displayAccount}
                 </p>
 
@@ -254,26 +259,26 @@ export default function PayPage({ onBackHome }: PayPageProps) {
             </div>
 
             {/* Action Buttons */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-2.5 shadow-xs">
+            <div className="bg-white dark:bg-zinc-900 pop-card-sm rounded-2xl p-4 space-y-3">
               <a
                 href={parsed.upiUri}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition-all"
+                className="pop-btn w-full py-3.5 px-4 rounded-xl bg-[#d4ff00] text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 whitespace-nowrap"
               >
-                <Smartphone className="w-4 h-4" />
+                <Smartphone className="w-4 h-4 shrink-0" />
                 <span>Pay with Any UPI App</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
               </a>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {!isBankNpci && (
                   <button
                     type="button"
                     onClick={handleCopyUpi}
-                    className="w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="pop-btn w-full py-2.5 px-3 rounded-xl bg-[#FAF9F5] dark:bg-zinc-800 text-xs font-extrabold text-zinc-950 dark:text-zinc-100 flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     {copiedId ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         <span>Copied!</span>
                       </>
                     ) : (
@@ -290,21 +295,21 @@ export default function PayPage({ onBackHome }: PayPageProps) {
                     type="button"
                     onClick={handleDownloadQr}
                     disabled={savingQr}
-                    className={`w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 ${
+                    className={`pop-btn w-full py-2.5 px-3 rounded-xl bg-[#FAF9F5] dark:bg-zinc-800 text-xs font-extrabold text-zinc-950 dark:text-zinc-100 flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap ${
                       isBankNpci ? 'sm:col-span-2' : ''
                     }`}
                   >
                     {savingQr ? (
-                      <Loader2 className="w-3.5 h-3.5 text-emerald-500 animate-spin shrink-0" />
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                     ) : (
-                      <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                      <Download className="w-3.5 h-3.5 text-violet-600 dark:text-[#d4ff00] shrink-0" />
                     )}
-                    <span>{savingQr ? 'Saving...' : 'Save QR (Scan Gallery)'}</span>
+                    <span>{savingQr ? 'Saving...' : 'Save QR'}</span>
                   </button>
                 )}
               </div>
 
-              <p className="text-[11px] text-center text-slate-500 dark:text-slate-400 pt-1 leading-relaxed">
+              <p className="text-[11px] text-center text-zinc-600 dark:text-zinc-400 pt-1 leading-relaxed">
                 Agar UPI app direct link ko security ke liye decline kare, toh <strong>Copy UPI ID</strong> ya <strong>Save QR</strong> use karke app ke andar se pay karein.
               </p>
             </div>

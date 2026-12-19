@@ -25,10 +25,10 @@ export default function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-[110] flex items-center gap-2 rounded-xl bg-amber-500 text-white px-3.5 py-2 text-xs font-bold shadow-lg border border-amber-400/50"
+      className="fixed bottom-4 left-4 z-[110] flex items-center gap-2 rounded-xl bg-[#d4ff00] text-zinc-950 px-3.5 py-2 text-xs font-extrabold border-2 border-zinc-950 shadow-[3px_3px_0px_0px_#09090b]"
     >
       <WifiOff className="w-3.5 h-3.5 shrink-0" />
-      <span>Offline Mode — QR generation still works locally</span>
+      <span>Offline Mode — QR generation works locally</span>
     </div>
   );
 }

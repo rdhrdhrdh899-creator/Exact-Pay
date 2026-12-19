@@ -14,7 +14,7 @@ const apps: AppLogo[] = [
         <path d="M10 26c2.7 0 5-.9 6.7-2.5l-3.2-2.4c-.9.6-2.1.9-3.5.9-2.7 0-5-1.8-5.8-4.3H1v2.5C2.7 23.6 6.1 26 10 26z" fill="#34A853"/>
         <path d="M4.2 17.7c-.2-.6-.3-1.2-.3-1.7s.1-1.2.3-1.7V11.8H1C.4 13.1 0 14.5 0 16s.4 2.9 1 4.2l3.2-2.5z" fill="#FBBC05"/>
         <path d="M10 9.2c1.5 0 2.8.5 3.9 1.5l2.9-2.9C15 6.2 12.7 5 10 5 6.1 5 2.7 7.4 1 11.8l3.2 2.5C5 11 7.3 9.2 10 9.2z" fill="#EA4335"/>
-        <text x="26" y="21.5" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="600" fontSize="15.5" fill="currentColor" className="text-slate-800 dark:text-slate-200">Pay</text>
+        <text x="26" y="21.5" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="700" fontSize="15.5" fill="currentColor" className="text-zinc-900 dark:text-zinc-100">Pay</text>
       </svg>
     )
   },
@@ -44,11 +44,11 @@ const apps: AppLogo[] = [
       <svg className="h-6 w-auto" viewBox="0 0 100 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g transform="translate(0, 1)">
           <text x="0" y="17" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="18.5" fontStyle="italic" fill="#F4811F">B</text>
-          <text x="14.5" y="17" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="18.5" fontStyle="italic" fill="currentColor" className="text-slate-800 dark:text-white">HI</text>
+          <text x="14.5" y="17" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="18.5" fontStyle="italic" fill="currentColor" className="text-zinc-900 dark:text-white">HI</text>
           <text x="36.5" y="17" fontFamily="system-ui, -apple-system, sans-serif" fontWeight="900" fontSize="18.5" fontStyle="italic" fill="#129947">M</text>
           <g transform="translate(62, 0)">
             <path d="M0 4 L8 11 L0 18" stroke="#F4811F" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            <path d="M6 4 L14 11 L6 18" stroke="currentColor" className="text-slate-300 dark:text-slate-600" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path d="M6 4 L14 11 L6 18" stroke="currentColor" className="text-zinc-300 dark:text-zinc-600" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
             <path d="M12 4 L20 11 L12 18" stroke="#129947" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </g>
         </g>
@@ -59,7 +59,7 @@ const apps: AppLogo[] = [
     name: 'Amazon Pay',
     logo: (
       <svg className="h-6 w-auto" viewBox="0 0 760 182" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <g fill="currentColor" className="text-slate-900 dark:text-white">
+        <g fill="currentColor" className="text-zinc-900 dark:text-white">
           <path d="M348.497 20.066V6.381c0-2.071 1.573-3.46 3.461-3.46h61.269c1.966 0 3.54 1.415 3.54 3.46V18.1c-.027 1.966-1.679 4.535-4.615 8.599l-31.749 45.329c11.798-.289 24.25 1.468 34.947 7.498 2.412 1.363 3.068 3.356 3.251 5.322V99.45c0 1.992-2.202 4.325-4.509 3.12-18.85-9.884-43.887-10.96-64.73.104-2.123 1.154-4.351-1.153-4.351-3.146V85.661c0-2.229.026-6.03 2.254-9.412L384.047 23.5h-32.01c-1.967 0-3.54-1.39-3.54-3.434M124.999 105.454h-18.64c-1.783-.13-3.199-1.468-3.33-3.172V6.617c0-1.914 1.6-3.435 3.592-3.435h17.382c1.809.079 3.25 1.468 3.382 3.199v12.505h.34c4.536-12.086 13.056-17.722 24.54-17.722 11.666 0 18.954 5.636 24.198 17.722 4.509-12.086 14.76-17.722 25.744-17.722 7.813 0 16.36 3.224 21.577 10.46 5.899 8.049 4.693 19.741 4.693 29.992l-.026 60.378c0 1.913-1.6 3.46-3.592 3.46h-18.614c-1.862-.13-3.356-1.625-3.356-3.46V51.29c0-4.037.367-14.104-.524-17.932-1.39-6.423-5.558-8.232-10.959-8.232-4.51 0-9.228 3.015-11.142 7.839s-1.73 12.898-1.73 18.325v50.704c0 1.913-1.6 3.46-3.592 3.46h-18.614c-1.888-.13-3.356-1.625-3.356-3.46l-.026-50.704c0-10.67 1.757-26.374-11.483-26.374-13.397 0-12.872 15.31-12.872 26.374v50.704c0 1.913-1.6 3.46-3.592 3.46M469.514 1.164c27.66 0 42.629 23.752 42.629 53.954 0 29.18-16.543 52.329-42.629 52.329-27.16 0-41.947-23.753-41.947-53.352 0-29.782 14.97-52.931 41.947-52.931m.158 19.531c-13.738 0-14.603 18.719-14.603 30.386 0 11.692-.184 36.65 14.445 36.65 14.446 0 15.128-20.134 15.128-32.403 0-8.075-.341-17.723-2.78-25.378-2.097-6.66-6.265-9.255-12.19-9.255M548.008 105.454h-18.562c-1.861-.13-3.356-1.625-3.356-3.46l-.026-95.692c.157-1.756 1.704-3.12 3.592-3.12h17.277c1.625.079 2.962 1.18 3.33 2.674v14.63h.34c5.217-13.083 12.532-19.322 25.404-19.322 8.363 0 16.517 3.015 21.76 11.273 4.877 7.655 4.877 20.528 4.877 29.782v60.22c-.21 1.678-1.757 3.015-3.592 3.015h-18.693c-1.704-.13-3.12-1.39-3.303-3.015V50.478c0-10.461 1.206-25.772-11.667-25.772-4.535 0-8.704 3.042-10.775 7.656-2.621 5.846-2.962 11.666-2.962 18.116v51.516c-.026 1.913-1.652 3.46-3.644 3.46"/>
           <use href="#amazon-a" transform="translate(244.367)"/>
           <path id="amazon-a" d="M55.288 59.758v-4.037c-13.475 0-27.71 2.884-27.71 18.771 0 8.049 4.168 13.502 11.325 13.502 5.243 0 9.936-3.225 12.898-8.468 3.67-6.45 3.487-12.506 3.487-19.768m18.798 45.434c-1.232 1.101-3.015 1.18-4.405.446-6.187-5.139-7.288-7.524-10.696-12.427-10.225 10.434-17.46 13.554-30.726 13.554-15.678 0-27.895-9.674-27.895-29.048 0-15.127 8.206-25.43 19.872-30.464 10.12-4.457 24.25-5.244 35.052-6.476v-2.412c0-4.43.341-9.674-2.254-13.501-2.281-3.435-6.633-4.85-10.46-4.85-7.106 0-13.45 3.644-14.997 11.194-.315 1.678-1.547 3.33-3.225 3.408l-18.09-1.94c-1.52-.34-3.198-1.573-2.778-3.906C7.652 6.853 27.446.246 45.169.246c9.07 0 20.92 2.412 28.078 9.28 9.07 8.469 8.206 19.768 8.206 32.064v29.048c0 8.73 3.618 12.558 7.026 17.277 1.206 1.678 1.468 3.697-.053 4.955-3.801 3.172-10.565 9.071-14.288 12.375z"/>
@@ -93,28 +93,28 @@ const apps: AppLogo[] = [
 ];
 
 export default function Marquee() {
-  // Multiply the apps array to ensure smooth continuous marquee scroll
   const marqueeItems = [...apps, ...apps, ...apps, ...apps];
 
   return (
-    <div id="supported-apps-marquee" className="w-full py-8 bg-slate-50/50 dark:bg-slate-950/30 border-y border-slate-100 dark:border-slate-900 overflow-hidden">
+    <div
+      id="supported-apps-marquee"
+      className="w-full py-7 bg-white dark:bg-zinc-900 border-y-2 border-zinc-950 dark:border-zinc-800 overflow-hidden"
+    >
       <div className="max-w-7xl mx-auto px-4 md:px-6 mb-4">
-        <p className="text-xs font-semibold tracking-wider text-slate-400 dark:text-slate-500 text-center uppercase">
-          Supported Apps & Networks
+        <p className="text-xs font-extrabold tracking-wide text-zinc-600 dark:text-zinc-400 text-center">
+          Works across every UPI app you already live in
         </p>
       </div>
       <div className="relative flex items-center overflow-x-hidden">
-        {/* Left & Right ambient fade gradients */}
-        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-white dark:from-slate-950 to-transparent z-10 pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-white dark:from-slate-950 to-transparent z-10 pointer-events-none" />
-        
-        {/* Moving track */}
+        <div className="absolute left-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-r from-white dark:from-zinc-900 to-transparent z-10 pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-16 md:w-32 bg-gradient-to-l from-white dark:from-zinc-900 to-transparent z-10 pointer-events-none" />
+
         <div className="flex w-full overflow-hidden">
           <div className="animate-marquee whitespace-nowrap flex items-center gap-16 md:gap-24 py-2">
             {marqueeItems.map((app, idx) => (
               <div
                 key={`${app.name}-${idx}`}
-                className="flex items-center justify-center grayscale opacity-60 hover:grayscale-0 hover:opacity-100 transition-all duration-300 filter"
+                className="flex items-center justify-center opacity-80 hover:opacity-100 hover:scale-105 transition-all duration-150"
                 title={app.name}
               >
                 {app.logo}

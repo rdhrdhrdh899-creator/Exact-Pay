@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { FAQItem } from '../types';
 
 const faqList: FAQItem[] = [
@@ -41,18 +41,17 @@ export default function FaqAccordion() {
   };
 
   return (
-    <section id="faq" className="py-20 px-4 md:px-6 bg-slate-50 dark:bg-slate-900/40 transition-colors duration-300">
+    <section id="faq" className="py-20 px-4 md:px-6 transition-colors duration-200">
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-4 border border-emerald-100 dark:border-emerald-900/40">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>Frictionless Support</span>
-          </div>
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
+        <div className="text-center mb-14">
+          <p className="text-xs font-extrabold text-violet-600 dark:text-[#d4ff00] mb-2">
+            No gatekeeping · Straight answers
+          </p>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-zinc-950 dark:text-white tracking-tight">
             Frequently Asked Questions
           </h2>
-          <p className="mt-4 text-slate-600 dark:text-slate-400 text-base md:text-lg">
-            Got questions? We have clear answers to help you understand UPI generation.
+          <p className="mt-4 text-zinc-600 dark:text-zinc-400 text-base sm:text-lg">
+            Everything you need to know about generating UPI QRs and payment links.
           </p>
         </div>
 
@@ -62,29 +61,39 @@ export default function FaqAccordion() {
             return (
               <div
                 key={idx}
-                className="border border-slate-100 dark:border-slate-800/80 rounded-2xl bg-white dark:bg-slate-900 overflow-hidden transition-all duration-300"
+                className="rounded-2xl bg-white dark:bg-zinc-900 pop-card-sm overflow-hidden transition-colors duration-200"
               >
                 <button
                   id={`faq-btn-${idx}`}
+                  type="button"
                   onClick={() => toggleAccordion(idx)}
-                  className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800/20 transition-colors cursor-pointer"
+                  className="w-full px-5 sm:px-6 py-4 sm:py-5 text-left flex items-center justify-between gap-4 font-bold text-zinc-950 dark:text-white hover:bg-[#FAF9F5] dark:hover:bg-zinc-800/40 transition-colors cursor-pointer"
                   aria-expanded={isOpen}
                 >
-                  <span className="text-base md:text-lg">{faq.question}</span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-slate-400 shrink-0 transition-transform duration-300 ${
-                      isOpen ? 'transform rotate-180 text-emerald-500' : ''
+                  <span className="text-base md:text-lg font-display font-bold">{faq.question}</span>
+                  <span
+                    className={`w-8 h-8 rounded-xl border-2 border-zinc-950 dark:border-zinc-700 flex items-center justify-center shrink-0 transition-colors ${
+                      isOpen
+                        ? 'bg-[#d4ff00] text-zinc-950'
+                        : 'bg-[#FAF9F5] dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                     }`}
-                  />
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </span>
                 </button>
-                
-                {/* Accordion Content wrapper with smooth height transition */}
+
                 <div
-                  className={`transition-all duration-300 ease-in-out ${
-                    isOpen ? 'max-h-96 border-t border-slate-50 dark:border-slate-800/50 opacity-100' : 'max-h-0 opacity-0 overflow-hidden'
+                  className={`transition-all duration-200 ease-in-out ${
+                    isOpen
+                      ? 'max-h-96 border-t-2 border-zinc-950 dark:border-zinc-800 opacity-100'
+                      : 'max-h-0 opacity-0 overflow-hidden'
                   }`}
                 >
-                  <div className="px-6 py-5 text-slate-600 dark:text-slate-400 text-sm md:text-base leading-relaxed bg-slate-50/50 dark:bg-slate-900/30">
+                  <div className="px-5 sm:px-6 py-4 sm:py-5 text-zinc-600 dark:text-zinc-300 text-sm md:text-base leading-relaxed bg-[#FAF9F5] dark:bg-zinc-950/60">
                     {faq.answer}
                   </div>
                 </div>

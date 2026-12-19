@@ -13,6 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
+import { isFirestoreOfflineError } from '../utils';
 import {
   BannerCtaAction,
   BannerTone,
@@ -176,6 +177,9 @@ export async function fetchMerchantConfig(): Promise<MerchantConfig> {
     }
     return DEFAULT_MERCHANT_CONFIG;
   } catch (error) {
+    if (isFirestoreOfflineError(error)) {
+      return DEFAULT_MERCHANT_CONFIG;
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }
@@ -326,6 +330,9 @@ export async function fetchSiteConfig(): Promise<SiteConfig> {
     }
     return DEFAULT_SITE_CONFIG;
   } catch (error) {
+    if (isFirestoreOfflineError(error)) {
+      return DEFAULT_SITE_CONFIG;
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }
@@ -611,7 +618,10 @@ export async function grantManualProPass(input: {
   }
 }
 
-export async function checkUtrStatus(rawUtr: string): Promise<UtrStatusRecord | null> {
+export async function checkUtrStatus(
+  rawUtr: string,
+  options?: { silentOffline?: boolean }
+): Promise<UtrStatusRecord | null> {
   const utr = rawUtr.replace(/\D/g, '');
   if (!UTR_REGEX.test(utr)) {
     throw new Error('Please enter a valid 12-digit UTR number.');
@@ -623,6 +633,14 @@ export async function checkUtrStatus(rawUtr: string): Promise<UtrStatusRecord | 
     if (!snap.exists()) return null;
     return snap.data() as UtrStatusRecord;
   } catch (error) {
+    if (isFirestoreOfflineError(error)) {
+      if (options?.silentOffline) {
+        return null;
+      }
+      throw new Error(
+        'Could not reach server while offline. Please check your internet connection and try again.'
+      );
+    }
     handleFirestoreError(error, OperationType.GET, path);
   }
 }

@@ -110,7 +110,7 @@ export default function UpiPaymentModal({
       ? buildMerchantUpiUri(merchantConfig, activeAmount, upiNote)
       : '';
 
-  // Dynamically generate UPI QR code for hellodinesh@nyes with exact amount
+  // Dynamically generate UPI QR code for merchant with exact amount
   useEffect(() => {
     if (!isOpen || activeTab === 'status' || !upiUri) {
       setQrDataUrl('');
@@ -123,7 +123,7 @@ export default function UpiPaymentModal({
       margin: 1,
       errorCorrectionLevel: 'M',
       color: {
-        dark: '#0f172a',
+        dark: '#09090b',
         light: '#ffffff',
       },
     })
@@ -274,7 +274,7 @@ export default function UpiPaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/65 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-zinc-950/75 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="upi-payment-modal-title"
@@ -284,31 +284,31 @@ export default function UpiPaymentModal({
         }
       }}
     >
-      <div className="relative w-full max-w-lg max-h-[92dvh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-lg max-h-[92dvh] sm:max-h-[90vh] flex flex-col bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl pop-card overflow-hidden">
         {/* Pinned Header & 2-Way Tab Switcher */}
-        <div className="shrink-0 relative p-4 sm:px-6 sm:pt-5 sm:pb-4 pr-12 border-b border-slate-100 dark:border-slate-800/80">
+        <div className="shrink-0 relative p-4 sm:px-6 sm:pt-5 sm:pb-4 pr-14 border-b-2 border-zinc-200 dark:border-zinc-800">
           {/* Close Button */}
           <button
             type="button"
             onClick={onClose}
             disabled={submitting}
             aria-label="Close payment modal"
-            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 p-2 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 w-9 h-9 rounded-xl border-2 border-zinc-950 dark:border-zinc-700 bg-[#FAF9F5] dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 hover:bg-[#d4ff00] hover:text-zinc-950 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 stroke-[2.5]" />
           </button>
 
-          <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800/90 mb-3 gap-1">
+          <div className="inline-flex p-1 rounded-xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 mb-3 gap-1">
             <button
               type="button"
               onClick={() => {
                 setActiveTab('pro');
                 setFormError(null);
               }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'pro'
-                  ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  ? 'bg-[#d4ff00] text-zinc-950 border-2 border-zinc-950'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-2 border-transparent'
               }`}
             >
               <Crown className="w-3.5 h-3.5" />
@@ -320,10 +320,10 @@ export default function UpiPaymentModal({
                 setActiveTab('status');
                 setStatusError(null);
               }}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeTab === 'status'
-                  ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  ? 'bg-[#d4ff00] text-zinc-950 border-2 border-zinc-950'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border-2 border-transparent'
               }`}
             >
               <Search className="w-3.5 h-3.5" />
@@ -336,28 +336,28 @@ export default function UpiPaymentModal({
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                 <h2
                   id="upi-payment-modal-title"
-                  className="text-lg sm:text-xl font-display font-extrabold text-slate-900 dark:text-white"
+                  className="text-lg sm:text-xl font-display font-extrabold text-zinc-950 dark:text-white"
                 >
                   Exact Pay Pro
                 </h2>
-                <div className="flex items-baseline gap-1.5 text-sm font-bold tabular-nums text-amber-600 dark:text-amber-400">
+                <div className="flex items-baseline gap-1.5 text-sm font-extrabold tabular-nums text-violet-600 dark:text-[#d4ff00]">
                   {showStrikePrice && (
-                    <span className="line-through text-xs text-slate-400 font-medium">
+                    <span className="line-through text-xs text-zinc-400 font-semibold">
                       ₹{siteConfig.originalProPriceInr}
                     </span>
                   )}
                   <span>₹{merchantConfig.proPriceInr}</span>
-                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                     · One-time
                   </span>
                 </div>
                 {siteConfig.discountBadgeText.trim() && (
-                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                  <span className="text-xs font-extrabold text-emerald-700 dark:text-[#d4ff00]">
                     · {siteConfig.discountBadgeText.trim()}
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 4 Pro Themes · Shop Logo · 2x HD No Watermark
               </p>
             </div>
@@ -367,11 +367,11 @@ export default function UpiPaymentModal({
             <div>
               <h2
                 id="upi-payment-modal-title"
-                className="text-lg sm:text-xl font-display font-extrabold text-slate-900 dark:text-white"
+                className="text-lg sm:text-xl font-display font-extrabold text-zinc-950 dark:text-white"
               >
                 Check UTR Status
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mt-1">
                 Enter your 12-digit UTR to track approval or restore Pro.
               </p>
             </div>
@@ -380,385 +380,388 @@ export default function UpiPaymentModal({
 
         {/* SCROLLABLE BODY CONTENT */}
         <div className="flex-1 overflow-y-auto overscroll-contain">
-        {activeTab === 'status' ? (
-          <div className="p-5 sm:p-6 space-y-4">
-            <form onSubmit={handleManualStatusLookup} className="flex gap-2">
-              <input
-                type="text"
-                inputMode="numeric"
-                maxLength={12}
-                value={lookupUtr}
-                onChange={(e) => {
-                  setLookupUtr(e.target.value.replace(/\D/g, '').slice(0, 12));
-                  setStatusError(null);
-                }}
-                placeholder="12-digit UTR number"
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm font-mono font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-              />
-              <button
-                type="submit"
-                disabled={checkingStatus || lookupUtr.length !== 12}
-                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {checkingStatus ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Search className="w-4 h-4" />
-                )}
-                <span>Check</span>
-              </button>
-            </form>
+          {activeTab === 'status' ? (
+            <div className="p-5 sm:p-6 space-y-4">
+              <form onSubmit={handleManualStatusLookup} className="flex gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={12}
+                  value={lookupUtr}
+                  onChange={(e) => {
+                    setLookupUtr(e.target.value.replace(/\D/g, '').slice(0, 12));
+                    setStatusError(null);
+                  }}
+                  placeholder="12-digit UTR number"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 text-sm font-mono font-bold text-zinc-950 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-violet-600 dark:focus:border-[#d4ff00]"
+                />
+                <button
+                  type="submit"
+                  disabled={checkingStatus || lookupUtr.length !== 12}
+                  className="pop-btn px-4 py-2.5 rounded-xl bg-[#d4ff00] text-zinc-950 text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {checkingStatus ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Search className="w-4 h-4" />
+                  )}
+                  <span>Check</span>
+                </button>
+              </form>
 
-            {statusError && (
-              <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{statusError}</span>
-              </div>
-            )}
+              {statusError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 text-xs font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{statusError}</span>
+                </div>
+              )}
 
-            {liveRecord ? (
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    {liveRecord.status === 'approved' && (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
-                    )}
-                    {liveRecord.status === 'pending' && (
-                      <Clock className="w-5 h-5 text-amber-500 animate-pulse" />
-                    )}
-                    {liveRecord.status === 'rejected' && (
-                      <XCircle className="w-5 h-5 text-red-500" />
-                    )}
+              {liveRecord ? (
+                <div className="p-4 rounded-2xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      {liveRecord.status === 'approved' && (
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-[#d4ff00] shrink-0" />
+                      )}
+                      {liveRecord.status === 'pending' && (
+                        <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      )}
+                      {liveRecord.status === 'rejected' && (
+                        <XCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                      )}
+                      <div>
+                        <p className="text-sm font-display font-extrabold text-zinc-950 dark:text-white">
+                          {liveRecord.status === 'approved'
+                            ? 'Approved — Pro Unlocked'
+                            : liveRecord.status === 'pending'
+                            ? 'Pending Admin Verification'
+                            : 'Request Rejected'}
+                        </p>
+                        <p className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
+                          {liveRecord.status === 'pending'
+                            ? 'Live sync active — updates automatically once Admin approves.'
+                            : formatFirestoreTimestamp(liveRecord.updatedAt || liveRecord.createdAt)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleManualStatusLookup()}
+                      title="Refresh status"
+                      aria-label="Refresh UTR status"
+                      className="p-2 rounded-xl border-2 border-zinc-950 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-[#d4ff00] hover:text-zinc-950 transition-colors cursor-pointer shrink-0"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`} />
+                    </button>
+                  </div>
+
+                  <div className="pt-3 border-t-2 border-zinc-200 dark:border-zinc-800 grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <p className="text-sm font-extrabold text-slate-900 dark:text-white">
-                        {liveRecord.status === 'approved'
-                          ? 'Approved — Pro Unlocked!'
-                          : liveRecord.status === 'pending'
-                          ? 'Pending Admin Verification'
-                          : 'Request Rejected'}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {liveRecord.status === 'pending'
-                          ? 'Live sync active — this screen updates automatically once Admin approves.'
-                          : formatFirestoreTimestamp(liveRecord.updatedAt || liveRecord.createdAt)}
-                      </p>
+                      <span className="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">
+                        Request ID
+                      </span>
+                      <span className="font-mono font-bold text-zinc-950 dark:text-zinc-100">
+                        {liveRecord.requestCode}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">
+                        12-Digit UTR
+                      </span>
+                      <span className="font-mono font-bold text-zinc-950 dark:text-zinc-100 tabular-nums">
+                        {liveRecord.utr}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">
+                        Plan
+                      </span>
+                      <span className="font-extrabold text-zinc-950 dark:text-zinc-100">
+                        Exact Pay Pro
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-zinc-500 dark:text-zinc-400 block text-[11px] font-bold">
+                        Amount
+                      </span>
+                      <span className="font-extrabold tabular-nums text-violet-600 dark:text-[#d4ff00]">
+                        ₹{Number(liveRecord.amount).toLocaleString('en-IN')}
+                      </span>
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleManualStatusLookup()}
-                    title="Refresh status"
-                    className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${checkingStatus ? 'animate-spin' : ''}`} />
-                  </button>
+                  {liveRecord.status === 'rejected' && liveRecord.rejectionReason && (
+                    <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 text-xs text-rose-700 dark:text-rose-300">
+                      <strong className="font-extrabold">Admin Note: </strong>
+                      {liveRecord.rejectionReason}
+                    </div>
+                  )}
+
+                  {liveRecord.status === 'approved' && (
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="pop-btn w-full py-2.5 rounded-xl bg-[#d4ff00] text-zinc-950 text-xs font-extrabold cursor-pointer"
+                    >
+                      Start Using Pro Features
+                    </button>
+                  )}
                 </div>
-
-                <div className="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 grid grid-cols-2 gap-2 text-xs">
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                      Request ID
-                    </span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
-                      {liveRecord.requestCode}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                      12-Digit UTR
-                    </span>
-                    <span className="font-mono font-bold text-slate-800 dark:text-slate-100">
-                      {liveRecord.utr}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                      Type
-                    </span>
-                    <span className="font-bold text-slate-800 dark:text-slate-100 uppercase">
-                      Exact Pay Pro
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold">
-                      Amount
-                    </span>
-                    <span className="font-extrabold text-emerald-600 dark:text-emerald-400">
-                      ₹{Number(liveRecord.amount).toLocaleString('en-IN')}
-                    </span>
-                  </div>
+              ) : (
+                <div className="py-5 text-center text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  Enter the 12-digit UTR from your UPI payment receipt.
                 </div>
-
-                {liveRecord.status === 'rejected' && liveRecord.rejectionReason && (
-                  <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400">
-                    <strong className="font-bold">Admin Note: </strong>
-                    {liveRecord.rejectionReason}
-                  </div>
-                )}
-
-                {liveRecord.status === 'approved' && (
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold cursor-pointer shadow-md shadow-emerald-500/20"
-                  >
-                    Start Using Pro Features →
-                  </button>
-                )}
-              </div>
-            ) : (
-              <div className="py-5 text-center text-xs text-slate-400 dark:text-slate-500">
-                Enter the 12-digit UTR from your UPI payment receipt.
-              </div>
-            )}
-          </div>
-        ) : activeTab === 'pro' && isPro ? (
-          <div className="p-6 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
-              <Check className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                Pro is Active
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Pro themes, custom logo, and HD downloads are unlocked.
-              </p>
-              {trackedUtr && (
-                <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-2">
-                  UTR: <span className="font-bold text-slate-700 dark:text-slate-200">{trackedUtr}</span>
-                </p>
               )}
             </div>
-            <div className="flex gap-2 justify-center">
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-              >
-                Continue
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab('status')}
-                className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-              >
-                UTR Status
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* STEP 1: DYNAMIC QR + STEP 2: UTR FORM */
-          <div className="p-4 sm:p-6 space-y-4">
-            {/* Step 1: Scan Dynamic UPI QR */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 flex flex-col sm:flex-row items-center gap-4">
-              <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-xl bg-white p-2 shadow-sm border border-slate-200 flex items-center justify-center flex-shrink-0">
-                {qrDataUrl ? (
-                  <img
-                    src={qrDataUrl}
-                    alt={`Scan UPI QR to pay ₹${activeAmount} to ${merchantConfig.upiId}`}
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <div className="text-[11px] text-slate-400 text-center px-2">
-                    Invalid amount
-                  </div>
-                )}
+          ) : activeTab === 'pro' && isPro ? (
+            <div className="p-6 text-center space-y-4">
+              <div className="w-12 h-12 mx-auto rounded-2xl bg-[#d4ff00] border-2 border-zinc-950 text-zinc-950 flex items-center justify-center">
+                <Check className="w-6 h-6 stroke-[3]" />
               </div>
-
-              <div className="flex-1 text-center sm:text-left space-y-2.5 min-w-0">
-                <p className="text-xs font-bold text-slate-900 dark:text-white tabular-nums">
-                  1. Scan & Pay ₹{activeAmount.toLocaleString('en-IN')}
+              <div>
+                <h3 className="text-base font-display font-extrabold text-zinc-950 dark:text-white">
+                  Pro is Active
+                </h3>
+                <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mt-1">
+                  Pro themes, custom logo, and 2x HD downloads are unlocked.
                 </p>
-
-                {/* Copyable Merchant UPI ID */}
-                <div className="flex items-center justify-center sm:justify-start gap-1.5">
-                  <code className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono font-bold text-slate-800 dark:text-emerald-300 truncate">
-                    {merchantConfig.upiId}
-                  </code>
-                  <button
-                    type="button"
-                    onClick={handleCopyUpiId}
-                    className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-500 transition-colors cursor-pointer"
-                    title="Copy UPI ID"
-                  >
-                    {upiCopied ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  {qrDataUrl && (
-                    <button
-                      type="button"
-                      onClick={handleDownloadProQr}
-                      disabled={savingQr}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0 transition-colors cursor-pointer disabled:opacity-60"
-                    >
-                      {savingQr ? (
-                        <Loader2 className="w-3.5 h-3.5 text-emerald-500 animate-spin" />
-                      ) : (
-                        <Download className="w-3.5 h-3.5 text-emerald-500" />
-                      )}
-                      <span>{savingQr ? 'Saving...' : 'Save QR'}</span>
-                    </button>
-                  )}
-
-                  {upiUri && (
-                    <a
-                      href={upiUri}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span>Open UPI App</span>
-                    </a>
-                  )}
-                </div>
-
-                {siteConfig.proInstructions.trim() && (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => setShowHelpTip((prev) => !prev)}
-                      className="text-[11px] font-medium text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 underline underline-offset-2 cursor-pointer"
-                    >
-                      {showHelpTip ? 'Hide help' : 'UPI payment issue?'}
-                    </button>
-                    {showHelpTip && (
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-                        {siteConfig.proInstructions}
-                      </p>
-                    )}
-                  </div>
+                {trackedUtr && (
+                  <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-2">
+                    UTR: <span className="font-bold text-zinc-900 dark:text-zinc-100">{trackedUtr}</span>
+                  </p>
                 )}
               </div>
-            </div>
-
-            {/* Step 2: Enter UTR Form */}
-            <form onSubmit={handleSubmitUtr} className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
-                  2. Confirm Payment
-                </span>
+              <div className="flex gap-2.5 justify-center">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="pop-btn px-5 py-2.5 rounded-xl bg-[#d4ff00] text-zinc-950 text-xs font-extrabold cursor-pointer"
+                >
+                  Continue
+                </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('status')}
-                  className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="pop-btn px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 text-xs font-extrabold cursor-pointer"
                 >
-                  Already paid?
+                  UTR Status
                 </button>
               </div>
-
-              {formError && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs text-red-600 dark:text-red-400 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                  <span className="font-medium leading-relaxed">{formError}</span>
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="utr-payer-name"
-                    className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
-                  >
-                    Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="utr-payer-name"
-                    type="text"
-                    required
-                    maxLength={80}
-                    value={payerName}
-                    onChange={(e) => setPayerName(e.target.value)}
-                    placeholder="Amit Verma"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                  />
+            </div>
+          ) : (
+            /* STEP 1: DYNAMIC QR + STEP 2: UTR FORM */
+            <div className="p-4 sm:p-6 space-y-4">
+              {/* Step 1: Scan Dynamic UPI QR */}
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 flex flex-col sm:flex-row items-center gap-4">
+                <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-xl bg-white p-2 border-2 border-zinc-950 shadow-[3px_3px_0px_0px_#09090b] flex items-center justify-center flex-shrink-0">
+                  {qrDataUrl ? (
+                    <img
+                      src={qrDataUrl}
+                      alt={`Scan UPI QR to pay ₹${activeAmount} to ${merchantConfig.upiId}`}
+                      className="w-full h-full object-contain"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="text-[11px] font-semibold text-zinc-500 text-center px-2">
+                      Invalid amount
+                    </div>
+                  )}
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="utr-contact"
-                    className="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1"
-                  >
-                    Email or Mobile <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="utr-contact"
-                    type="text"
-                    required
-                    maxLength={100}
-                    value={contact}
-                    onChange={(e) => setContact(e.target.value)}
-                    placeholder="Email or phone"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                </div>
-              </div>
+                <div className="flex-1 text-center sm:text-left space-y-2.5 min-w-0">
+                  <p className="text-xs font-extrabold text-zinc-950 dark:text-white tabular-nums">
+                    1. Scan &amp; Pay ₹{activeAmount.toLocaleString('en-IN')}
+                  </p>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="utr-number-input"
-                    className="block text-xs font-semibold text-slate-600 dark:text-slate-300"
-                  >
-                    12-Digit UTR <span className="text-red-500">*</span>
-                  </label>
-                  <span
-                    className={`text-[11px] font-mono tabular-nums font-semibold ${
-                      utrInput.length === 12
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-slate-400'
-                    }`}
-                  >
-                    {utrInput.length}/12
-                  </span>
-                </div>
-                <div className="relative">
-                  <input
-                    id="utr-number-input"
-                    type="text"
-                    inputMode="numeric"
-                    required
-                    maxLength={12}
-                    value={utrInput}
-                    onChange={(e) => {
-                      setUtrInput(e.target.value.replace(/\D/g, '').slice(0, 12));
-                      if (formError) setFormError(null);
-                    }}
-                    placeholder="425618902341"
-                    className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold tracking-wider text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                  {utrInput.length === 12 && (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2" />
+                  {/* Copyable Merchant UPI ID */}
+                  <div className="flex items-center justify-center sm:justify-start gap-1.5">
+                    <code className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border-2 border-zinc-950 dark:border-zinc-700 text-xs font-mono font-bold text-zinc-950 dark:text-[#d4ff00] truncate">
+                      {merchantConfig.upiId}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={handleCopyUpiId}
+                      aria-label="Copy merchant UPI ID"
+                      className="p-1.5 rounded-lg bg-white dark:bg-zinc-900 border-2 border-zinc-950 dark:border-zinc-700 text-zinc-900 dark:text-zinc-200 hover:bg-[#d4ff00] hover:text-zinc-950 transition-colors cursor-pointer shrink-0"
+                      title="Copy UPI ID"
+                    >
+                      {upiCopied ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    {qrDataUrl && (
+                      <button
+                        type="button"
+                        onClick={handleDownloadProQr}
+                        disabled={savingQr}
+                        className="pop-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 text-xs font-extrabold text-zinc-950 dark:text-zinc-100 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                      >
+                        {savingQr ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Download className="w-3.5 h-3.5" />
+                        )}
+                        <span>{savingQr ? 'Saving...' : 'Save QR'}</span>
+                      </button>
+                    )}
+
+                    {upiUri && (
+                      <a
+                        href={upiUri}
+                        className="pop-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-violet-600 text-xs font-extrabold text-white whitespace-nowrap shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Open UPI App</span>
+                      </a>
+                    )}
+                  </div>
+
+                  {siteConfig.proInstructions.trim() && (
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setShowHelpTip((prev) => !prev)}
+                        className="text-xs font-bold text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white underline underline-offset-2 cursor-pointer"
+                      >
+                        {showHelpTip ? 'Hide help' : 'UPI payment issue?'}
+                      </button>
+                      {showHelpTip && (
+                        <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+                          {siteConfig.proInstructions}
+                        </p>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting || utrInput.length !== 12 || activeAmount < 1}
-                className="w-full py-3 px-4 rounded-xl font-bold text-sm text-white shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-amber-500/20"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Submitting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4" />
-                    <span>Unlock Pro</span>
-                  </>
+              {/* Step 2: Enter UTR Form */}
+              <form onSubmit={handleSubmitUtr} className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-zinc-950 dark:text-zinc-100">
+                    2. Confirm Payment
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('status')}
+                    className="text-xs font-extrabold text-violet-600 dark:text-[#d4ff00] hover:underline cursor-pointer"
+                  >
+                    Already paid?
+                  </button>
+                </div>
+
+                {formError && (
+                  <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                    <span className="font-semibold leading-relaxed">{formError}</span>
+                  </div>
                 )}
-              </button>
-            </form>
-          </div>
-        )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="utr-payer-name"
+                      className="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1"
+                    >
+                      Name <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="utr-payer-name"
+                      type="text"
+                      required
+                      maxLength={80}
+                      value={payerName}
+                      onChange={(e) => setPayerName(e.target.value)}
+                      placeholder="Amit Verma"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 text-sm font-medium text-zinc-950 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-violet-600 dark:focus:border-[#d4ff00]"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="utr-contact"
+                      className="block text-xs font-bold text-zinc-800 dark:text-zinc-200 mb-1"
+                    >
+                      Email or Mobile <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="utr-contact"
+                      type="text"
+                      required
+                      maxLength={100}
+                      value={contact}
+                      onChange={(e) => setContact(e.target.value)}
+                      placeholder="Email or phone"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 text-sm font-medium text-zinc-950 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-violet-600 dark:focus:border-[#d4ff00]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor="utr-number-input"
+                      className="block text-xs font-bold text-zinc-800 dark:text-zinc-200"
+                    >
+                      12-Digit UTR <span className="text-rose-500">*</span>
+                    </label>
+                    <span
+                      className={`text-[11px] font-mono tabular-nums font-bold ${
+                        utrInput.length === 12
+                          ? 'text-emerald-700 dark:text-[#d4ff00]'
+                          : 'text-zinc-500 dark:text-zinc-400'
+                      }`}
+                    >
+                      {utrInput.length}/12
+                    </span>
+                  </div>
+                  <div className="relative">
+                    <input
+                      id="utr-number-input"
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      maxLength={12}
+                      value={utrInput}
+                      onChange={(e) => {
+                        setUtrInput(e.target.value.replace(/\D/g, '').slice(0, 12));
+                        if (formError) setFormError(null);
+                      }}
+                      placeholder="425618902341"
+                      className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#FAF9F5] dark:bg-zinc-950 border-2 border-zinc-950 dark:border-zinc-700 text-sm font-mono font-bold tracking-wider text-zinc-950 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-violet-600 dark:focus:border-[#d4ff00]"
+                    />
+                    {utrInput.length === 12 && (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-[#d4ff00] absolute right-3 top-1/2 -translate-y-1/2" />
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={submitting || utrInput.length !== 12 || activeAmount < 1}
+                  className="pop-btn w-full py-3 px-4 rounded-xl font-extrabold text-sm text-zinc-950 bg-[#d4ff00] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Submitting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Unlock Pro</span>
+                    </>
+                  )}
+                </button>
+              </form>
+            </div>
+          )}
         </div>
       </div>
     </div>

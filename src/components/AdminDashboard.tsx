@@ -490,8 +490,8 @@ export default function AdminDashboard({
   // Auth loading state
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center">
-        <Loader2 className="w-7 h-7 animate-spin text-emerald-500" />
+      <div className="min-h-screen bg-[#FAF9F5] dark:bg-zinc-950 bg-genz-grid flex items-center justify-center">
+        <Loader2 className="w-7 h-7 animate-spin text-violet-600 dark:text-[#d4ff00]" />
       </div>
     );
   }
@@ -499,44 +499,44 @@ export default function AdminDashboard({
   // Gate: Google-Only Admin Sign-In Screen
   if (!isAuthorizedAdmin) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-7 sm:p-8 text-center space-y-6">
+      <div className="min-h-screen bg-[#FAF9F5] dark:bg-zinc-950 bg-genz-grid flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-zinc-900 rounded-3xl pop-card p-7 sm:p-8 text-center space-y-6">
           <div className="space-y-3">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-500/15 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#d4ff00] border-2 border-zinc-950 text-zinc-950 flex items-center justify-center">
               <Lock className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
-                Exact Pay • Merchant Desk
+              <p className="text-xs font-bold text-violet-600 dark:text-[#d4ff00]">
+                Exact Pay · Merchant Desk
               </p>
-              <h1 className="text-2xl font-display font-extrabold text-slate-900 dark:text-white mt-1">
+              <h1 className="text-2xl font-display font-extrabold text-zinc-950 dark:text-white mt-1">
                 Admin Console Login
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
                 Sign in with your verified Admin Google account to approve UPI UTR payments and control live website settings.
               </p>
             </div>
           </div>
 
           {user && !isAuthorizedAdmin && (
-            <div className="p-4 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 space-y-3">
-              <p className="font-bold">Access Denied</p>
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 text-xs text-rose-700 dark:text-rose-300 space-y-3">
+              <p className="font-extrabold">Access Denied</p>
               <p>
-                Signed in as <span className="font-mono break-all font-semibold">{user.email}</span>, which does not have administrator privileges.
+                Signed in as <span className="font-mono break-all font-bold">{user.email}</span>, which does not have administrator privileges.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
                   onClick={handleSwitchGoogleAccount}
                   disabled={authLoading}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer disabled:opacity-60"
+                  className="pop-btn px-3.5 py-2 rounded-xl bg-[#d4ff00] text-zinc-950 font-extrabold text-xs cursor-pointer disabled:opacity-60"
                 >
                   {authLoading ? 'Switching...' : 'Switch Google Account'}
                 </button>
                 <button
                   type="button"
                   onClick={() => signOut(auth)}
-                  className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs cursor-pointer"
+                  className="pop-btn px-3.5 py-2 rounded-xl bg-rose-600 text-white font-extrabold text-xs cursor-pointer"
                 >
                   Sign Out
                 </button>
@@ -545,12 +545,12 @@ export default function AdminDashboard({
           )}
 
           {authError && (
-            <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 text-left space-y-2">
-              <p className="font-medium leading-relaxed">{authError}</p>
+            <div className="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 text-xs text-rose-700 dark:text-rose-300 text-left space-y-2">
+              <p className="font-semibold leading-relaxed">{authError}</p>
               {isUnauthorizedDomainErr && typeof window !== 'undefined' && (
-                <div className="pt-2 border-t border-red-200/70 dark:border-red-900/40 space-y-2">
+                <div className="pt-2 border-t border-rose-300 dark:border-rose-900 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <code className="text-[11px] font-mono bg-red-100 dark:bg-red-900/50 px-2 py-1 rounded break-all">
+                    <code className="text-[11px] font-mono bg-rose-100 dark:bg-rose-900/50 px-2 py-1 rounded break-all">
                       {window.location.hostname}
                     </code>
                     <button
@@ -560,7 +560,7 @@ export default function AdminDashboard({
                         setDomainCopied(true);
                         setTimeout(() => setDomainCopied(false), 2000);
                       }}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px] cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px] cursor-pointer"
                     >
                       {domainCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                       <span>{domainCopied ? 'Copied!' : 'Copy Domain'}</span>
@@ -570,7 +570,7 @@ export default function AdminDashboard({
                     href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-700 dark:text-red-300 underline hover:opacity-80"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-rose-700 dark:text-rose-300 underline hover:opacity-80"
                   >
                     <ExternalLink className="w-3 h-3" />
                     <span>Open Firebase Console ({firebaseConfig.projectId}) → Authorized Domains</span>
@@ -585,7 +585,7 @@ export default function AdminDashboard({
               type="button"
               onClick={handleGoogleSignIn}
               disabled={authLoading}
-              className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 transition-all"
+              className="pop-btn w-full py-3.5 px-4 rounded-xl bg-[#d4ff00] text-zinc-950 font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {authLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -596,11 +596,11 @@ export default function AdminDashboard({
             </button>
           )}
 
-          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-center">
+          <div className="pt-2 border-t-2 border-zinc-200 dark:border-zinc-800 text-center">
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-600 dark:text-zinc-400 hover:text-violet-600 dark:hover:text-[#d4ff00] cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Exact Pay Generator</span>
@@ -615,33 +615,33 @@ export default function AdminDashboard({
     qrThemes.find((t) => t.id === siteDraft.proQrThemeId) || qrThemes[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 overflow-x-hidden">
       {/* Admin Top Header */}
-      <header className="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+      <header className="sticky top-0 z-40 bg-[#FAF9F5]/95 dark:bg-zinc-950/95 backdrop-blur-md border-b-2 border-zinc-950 dark:border-zinc-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={onExitAdmin}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+              className="pop-btn p-2 rounded-xl bg-white dark:bg-zinc-900 text-zinc-950 dark:text-zinc-100 cursor-pointer"
               title="Back to Exact Pay"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="font-display font-extrabold text-lg text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
+              <h1 className="font-display font-extrabold text-lg text-zinc-950 dark:text-white flex flex-wrap items-center gap-2">
                 <span>Exact Pay Admin</span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold uppercase">
-                  Live Control
+                <span className="text-xs font-bold text-violet-600 dark:text-[#d4ff00]">
+                  · Live Control
                 </span>
                 {siteConfig.maintenanceMode && (
-                  <span className="px-2 py-0.5 rounded-md bg-red-500/15 text-red-600 dark:text-red-400 text-[10px] font-bold uppercase">
-                    Maintenance ON
+                  <span className="text-xs font-extrabold text-rose-600 dark:text-rose-400">
+                    · Maintenance ON
                   </span>
                 )}
               </h1>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                UTR Verification, Merchant UPI, Banner, Pricing & Site Controls
+              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                UTR Verification, Merchant UPI, Banner, Pricing &amp; Site Controls
               </p>
             </div>
           </div>

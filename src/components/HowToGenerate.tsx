@@ -3,6 +3,9 @@ import { ClipboardList, Palette, Share2 } from 'lucide-react';
 
 interface Step {
   number: string;
+  accentBg: string;
+  accentText: string;
+  rotate: string;
   icon: React.ReactNode;
   title: string;
   description: string;
@@ -11,64 +14,80 @@ interface Step {
 const steps: Step[] = [
   {
     number: '01',
-    icon: <ClipboardList className="w-6 h-6 text-emerald-500" />,
-    title: 'Input Your Details',
-    description: 'Select either the "UPI ID" or "Bank Account" tab and fill out the payment details like payee name, amount, and purpose.'
+    accentBg: 'bg-[#d4ff00]',
+    accentText: 'text-zinc-950',
+    rotate: '-rotate-2',
+    icon: <ClipboardList className="w-6 h-6" />,
+    title: 'Drop Your Details',
+    description: 'Pick UPI ID or Bank Account, add your name, optional fixed amount, and a quick note.'
   },
   {
     number: '02',
-    icon: <Palette className="w-6 h-6 text-emerald-500" />,
-    title: 'Choose a Styling Theme',
-    description: 'Pick an elegant, custom-designed color gradient that matches your brand style or business mood instantly.'
+    accentBg: 'bg-violet-600',
+    accentText: 'text-white',
+    rotate: 'rotate-2',
+    icon: <Palette className="w-6 h-6" />,
+    title: 'Pick Your Theme',
+    description: 'Switch between Acid Lime, Bubblegum Pop, Obsidian Club, or Pro drip palettes in one tap.'
   },
   {
     number: '03',
-    icon: <Share2 className="w-6 h-6 text-emerald-500" />,
-    title: 'Download & Share',
-    description: 'Instantly download your custom QR code for Payment, or copy/share the clean, clickable payment link.'
+    accentBg: 'bg-[#ff4d6d]',
+    accentText: 'text-white',
+    rotate: '-rotate-1',
+    icon: <Share2 className="w-6 h-6" />,
+    title: 'Export & Get Paid',
+    description: 'Download your print-ready QR card or share the instant /pay link across WhatsApp and socials.'
   }
 ];
 
 export default function HowToGenerate() {
   return (
-    <section id="how-to-generate" className="py-20 px-4 md:px-6 bg-white dark:bg-slate-950 transition-colors duration-300">
+    <section
+      id="how-to-generate"
+      className="py-20 px-4 md:px-6 bg-white dark:bg-zinc-900 border-y-2 border-zinc-950 dark:border-zinc-800 transition-colors duration-200"
+    >
       <div className="max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-white tracking-tight">
-            How to Generate in <span className="text-emerald-500">3 Simple Steps</span>
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <p className="text-xs font-extrabold text-violet-600 dark:text-[#d4ff00] mb-2">
+            Under 10 seconds
+          </p>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-display font-extrabold text-zinc-950 dark:text-white tracking-tight text-balance">
+            Three Steps to{' '}
+            <span className="underline decoration-4 decoration-[#d4ff00] underline-offset-4">
+              Instant Pay
+            </span>
           </h2>
-          <p className="mt-4 text-slate-600 dark:text-slate-400 text-lg">
-            Create completely custom digital payment points in less than 10 seconds.
+          <p className="mt-4 text-zinc-600 dark:text-zinc-400 text-base sm:text-lg">
+            No onboarding forms. Just type, style, and share.
           </p>
         </div>
 
-        <div className="relative">
-          {/* Connecting line for desktop layout */}
-          <div className="hidden lg:block absolute top-1/2 left-[15%] right-[15%] h-0.5 bg-dashed bg-slate-200 dark:bg-slate-800 -translate-y-12 z-0" />
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 relative z-10">
-            {steps.map((step, idx) => (
-              <div key={idx} className="flex flex-col items-center text-center">
-                <div className="relative mb-6">
-                  {/* Step number badge */}
-                  <span className="absolute -top-3 -right-3 w-7 h-7 rounded-full bg-emerald-500 text-white font-mono text-xs font-bold flex items-center justify-center shadow-md">
-                    {step.number}
-                  </span>
-                  {/* Icon container */}
-                  <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                    {step.icon}
-                  </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {steps.map((step, idx) => (
+            <div
+              key={idx}
+              className="p-7 rounded-3xl bg-[#FAF9F5] dark:bg-zinc-950 pop-card flex flex-col items-start text-left transition-transform duration-200 hover:-translate-y-1"
+            >
+              <div className="w-full flex items-center justify-between mb-6">
+                <span
+                  className={`inline-flex items-center justify-center px-3 py-1 rounded-xl border-2 border-zinc-950 font-mono text-sm font-extrabold shadow-[2px_2px_0px_0px_#09090b] ${step.accentBg} ${step.accentText} ${step.rotate}`}
+                >
+                  {step.number}
+                </span>
+                <div className="w-11 h-11 rounded-2xl bg-white dark:bg-zinc-900 border-2 border-zinc-950 dark:border-zinc-700 text-zinc-950 dark:text-[#d4ff00] flex items-center justify-center">
+                  {step.icon}
                 </div>
-
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-                  {step.title}
-                </h3>
-                <p className="text-slate-600 dark:text-slate-400 max-w-sm leading-relaxed text-sm">
-                  {step.description}
-                </p>
               </div>
-            ))}
-          </div>
+
+              <h3 className="font-display text-xl font-extrabold text-zinc-950 dark:text-white mb-2">
+                {step.title}
+              </h3>
+              <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed text-sm">
+                {step.description}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

@@ -24,7 +24,6 @@ import {
   fetchSiteConfig,
 } from './services/paymentService';
 import {
-  ShieldCheck,
   Menu,
   X,
   Crown,
@@ -33,6 +32,7 @@ import {
   Mail,
   Lock,
   ExternalLink,
+  ArrowDownRight,
 } from 'lucide-react';
 
 const LAST_UTR_STORAGE_KEY = 'exactpay_last_utr';
@@ -89,8 +89,7 @@ export default function App() {
   };
 
   const navigateTo = useCallback((nextRoute: AppRoute) => {
-    const nextPath =
-      nextRoute === 'home' ? '/' : `/${nextRoute}`;
+    const nextPath = nextRoute === 'home' ? '/' : `/${nextRoute}`;
     window.history.pushState({}, '', nextPath);
     setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -190,7 +189,7 @@ export default function App() {
       });
 
     if (trackedUtr && UTR_REGEX.test(trackedUtr)) {
-      checkUtrStatus(trackedUtr)
+      checkUtrStatus(trackedUtr, { silentOffline: true })
         .then((record) => {
           if (record && record.status === 'approved' && record.purpose === 'pro') {
             setIsPro(true);
@@ -208,50 +207,6 @@ export default function App() {
       setActiveTab('upi');
     }
   }, [siteConfig.bankTabEnabled, activeTab]);
-
-  // Typing effect phrases
-  const phrases = [
-    "Payment Link Generator",
-    "Instant UPI QR Code",
-    "Zero Payment Errors",
-    "Exact Business Pay"
-  ];
-
-  const [currentPhraseIndex, setCurrentPhraseIndex] = useState(0);
-  const [typedText, setTypedText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    let timer: NodeJS.Timeout;
-    const currentFullText = phrases[currentPhraseIndex];
-
-    if (!isDeleting) {
-      // Typing mode
-      if (typedText !== currentFullText) {
-        timer = setTimeout(() => {
-          setTypedText(currentFullText.slice(0, typedText.length + 1));
-        }, 80);
-      } else {
-        // Finished typing, wait then delete
-        timer = setTimeout(() => {
-          setIsDeleting(true);
-        }, 1800);
-      }
-    } else {
-      // Deleting mode
-      if (typedText !== '') {
-        timer = setTimeout(() => {
-          setTypedText(currentFullText.slice(0, typedText.length - 1));
-        }, 35);
-      } else {
-        // Finished deleting, shift index
-        setIsDeleting(false);
-        setCurrentPhraseIndex((prev) => (prev + 1) % phrases.length);
-      }
-    }
-
-    return () => clearTimeout(timer);
-  }, [typedText, isDeleting, currentPhraseIndex]);
 
   // Track scroll progress to update progress line at top of page
   useEffect(() => {
@@ -284,7 +239,6 @@ export default function App() {
         valid = false;
       }
     } else {
-      // Bank Account validation
       const acc = (formData.accountNo || '').trim();
       const ifsc = (formData.ifsc || '').trim().toUpperCase();
       const name = (formData.payeeName || '').trim();
@@ -339,22 +293,22 @@ export default function App() {
     );
   }
 
-  // Emergency Maintenance Screen (Admin Console above always stays accessible)
+  // Emergency Maintenance Screen
   if (siteConfig.maintenanceMode) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-7 sm:p-8 text-center space-y-5">
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+      <div className="min-h-screen bg-[#FAF9F5] dark:bg-zinc-950 bg-genz-grid text-zinc-900 dark:text-zinc-100 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-zinc-900 rounded-3xl pop-card p-7 sm:p-8 text-center space-y-5">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#d4ff00] border-2 border-zinc-950 text-zinc-950 flex items-center justify-center shadow-[3px_3px_0px_0px_#09090b]">
             <Wrench className="w-7 h-7" />
           </div>
           <div className="space-y-2">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+            <p className="text-xs font-bold text-violet-600 dark:text-[#d4ff00]">
               {siteConfig.copyrightBrand}
             </p>
-            <h1 className="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">
+            <h1 className="text-xl sm:text-2xl font-display font-extrabold text-zinc-950 dark:text-white">
               {siteConfig.maintenanceTitle || 'Scheduled Maintenance in Progress'}
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
               {siteConfig.maintenanceMessage}
             </p>
           </div>
@@ -362,16 +316,16 @@ export default function App() {
             {siteConfig.supportEmail && (
               <a
                 href={`mailto:${siteConfig.supportEmail}`}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl pop-btn bg-zinc-100 dark:bg-zinc-800 text-xs font-bold text-zinc-900 dark:text-zinc-100"
               >
-                <Mail className="w-3.5 h-3.5 text-emerald-500" />
+                <Mail className="w-3.5 h-3.5 text-violet-600 dark:text-[#d4ff00]" />
                 <span>{siteConfig.supportEmail}</span>
               </a>
             )}
             <button
               type="button"
               onClick={() => navigateTo('admin')}
-              className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer pt-1"
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-500 hover:text-zinc-950 dark:hover:text-[#d4ff00] cursor-pointer pt-1"
             >
               <Lock className="w-3 h-3" />
               <span>Admin Login</span>
@@ -407,33 +361,32 @@ export default function App() {
   }
 
   const bannerToneClasses: Record<SiteConfig['bannerTone'], string> = {
-    emerald: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white',
-    amber: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white',
-    rose: 'bg-gradient-to-r from-rose-600 to-pink-600 text-white',
-    slate: 'bg-slate-900 text-slate-100 border-b border-slate-800',
+    emerald: 'bg-[#d4ff00] text-zinc-950 border-b-2 border-zinc-950',
+    amber: 'bg-amber-400 text-zinc-950 border-b-2 border-zinc-950',
+    rose: 'bg-[#ff4d6d] text-white border-b-2 border-zinc-950',
+    slate: 'bg-zinc-950 text-[#d4ff00] border-b-2 border-zinc-800',
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300">
-      
+    <div className="min-h-screen bg-[#FAF9F5] dark:bg-zinc-950 bg-genz-grid text-zinc-900 dark:text-zinc-100 font-sans transition-colors duration-200 relative overflow-x-hidden">
       {/* Scroll Progress Line */}
       <div className="fixed top-0 left-0 w-full h-1 z-[100] pointer-events-none">
-        <div 
-          className="h-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-75 ease-out" 
+        <div
+          className="h-full bg-gradient-to-r from-[#d4ff00] via-violet-500 to-[#ff4d6d] transition-all duration-75 ease-out"
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
 
       {/* Live Top Announcement / Offer Banner (Admin Controlled) */}
       {siteConfig.bannerEnabled && siteConfig.bannerText.trim() && !bannerDismissed && (
-        <div className={`relative z-[60] px-4 py-2 text-xs font-semibold ${bannerToneClasses[siteConfig.bannerTone]}`}>
-          <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 pr-6 text-center flex-wrap">
+        <div className={`relative z-[60] px-4 py-2 text-xs font-bold ${bannerToneClasses[siteConfig.bannerTone]}`}>
+          <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 pr-7 text-center flex-wrap">
             <span>{siteConfig.bannerText}</span>
             {siteConfig.bannerCtaAction === 'pro' && siteConfig.bannerCtaText.trim() && (
               <button
                 type="button"
                 onClick={() => openPaymentModal('pro')}
-                className="px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition-colors cursor-pointer"
+                className="px-2.5 py-0.5 rounded-lg bg-zinc-950 text-[#d4ff00] font-extrabold text-[11px] transition-transform hover:scale-105 cursor-pointer whitespace-nowrap"
               >
                 {siteConfig.bannerCtaText}
               </button>
@@ -441,7 +394,7 @@ export default function App() {
             {siteConfig.bannerCtaAction === 'generator' && siteConfig.bannerCtaText.trim() && (
               <a
                 href="#payment-generator-form"
-                className="px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition-colors"
+                className="px-2.5 py-0.5 rounded-lg bg-zinc-950 text-[#d4ff00] font-extrabold text-[11px] transition-transform hover:scale-105 whitespace-nowrap"
               >
                 {siteConfig.bannerCtaText}
               </a>
@@ -453,7 +406,7 @@ export default function App() {
                   href={siteConfig.bannerCtaUrl.trim()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-zinc-950 text-[#d4ff00] font-extrabold text-[11px] transition-transform hover:scale-105 whitespace-nowrap"
                 >
                   <span>{siteConfig.bannerCtaText}</span>
                   <ExternalLink className="w-3 h-3" />
@@ -464,196 +417,148 @@ export default function App() {
             type="button"
             onClick={() => setBannerDismissed(true)}
             aria-label="Dismiss announcement"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/20 text-white/85 hover:text-white cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-black/10 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Dynamic Ambient Gradient glow for Hero background */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[550px] bg-radial from-emerald-500/10 via-teal-500/5 to-transparent pointer-events-none blur-3xl z-0" />
-
-      {/* Main Header */}
-      <header className="relative z-50 w-full bg-white/85 dark:bg-slate-950/85 backdrop-blur-md border-b border-slate-100 dark:border-slate-900 sticky top-0 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          
-          {/* Brand Logo with gradient icon and Exact Pay title */}
-          <a href="#" className="flex items-center gap-3.5 group">
-            <div className="relative w-12 h-12 transform group-hover:scale-105 transition-all duration-300 flex items-center justify-center">
-              <svg 
-                viewBox="0 0 100 100" 
-                className="w-full h-full text-emerald-600 dark:text-emerald-400 fill-none stroke-current"
-                strokeWidth="5.5"
+      {/* Top Navigation Bar (Strict 3-Zone Contract) */}
+      <header className="sticky top-0 z-50 w-full bg-[#FAF9F5]/90 dark:bg-zinc-950/90 backdrop-blur-md border-b-2 border-zinc-950 dark:border-zinc-800 transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-8">
+          {/* Zone 1: Brand Wordmark (single line, no descriptor/subtitle) */}
+          <a href="#" className="flex items-center gap-2.5 group whitespace-nowrap shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#d4ff00] border-2 border-zinc-950 shadow-[2px_2px_0px_0px_#09090b] p-1 flex items-center justify-center transition-transform duration-150 group-hover:-rotate-3">
+              <svg
+                viewBox="0 0 100 100"
+                className="w-full h-full text-zinc-950 fill-none stroke-current"
+                strokeWidth="6.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                {/* QR-style Outer frame with elegant gaps */}
                 <g className="logo-brackets-group">
                   <path d="M 32,12 H 18 A 6,6 0 0,0 12,18 V 32" />
                   <path d="M 68,12 H 82 A 6,6 0 0,1 88,18 V 32" />
                   <path d="M 12,68 V 82 A 6,6 0 0,0 18,88 H 32" />
                   <path d="M 88,68 V 82 A 6,6 0 0,1 82,88 H 68" />
                 </g>
-
-                {/* Finder Patterns with interactive pulsating inner dots */}
-                <g>
-                  <rect x="20" y="20" width="16" height="16" rx="3.5" strokeWidth="5" />
-                  <rect x="25" y="25" width="6" height="6" rx="1" fill="currentColor" stroke="none" className="logo-dot-tl" />
-                  
-                  <rect x="64" y="20" width="16" height="16" rx="3.5" strokeWidth="5" />
-                  <rect x="69" y="25" width="6" height="6" rx="1" fill="currentColor" stroke="none" className="logo-dot-tr" />
-
-                  <rect x="20" y="64" width="16" height="16" rx="3.5" strokeWidth="5" />
-                  <rect x="25" y="69" width="6" height="6" rx="1" fill="currentColor" stroke="none" className="logo-dot-bl" />
-                </g>
-
-                {/* Sweeping Laser Line inside Logo SVG */}
-                <line x1="12" y1="0" x2="88" y2="0" className="logo-scanner-line stroke-emerald-500 dark:stroke-emerald-400" strokeWidth="4.5" />
-
-                {/* Center Badge with Checkmark + Upward Arrow (The Exact Pay Emblem) */}
+                <rect x="21" y="21" width="14" height="14" rx="3" strokeWidth="5.5" />
+                <rect x="65" y="21" width="14" height="14" rx="3" strokeWidth="5.5" />
+                <rect x="21" y="65" width="14" height="14" rx="3" strokeWidth="5.5" />
                 <g className="logo-center-group">
-                  <circle cx="50" cy="50" r="17" className="stroke-teal-600 dark:stroke-teal-400 fill-white dark:fill-slate-950" strokeWidth="4.5" />
-                  {/* The Checkmark that extends into an Arrow Head */}
-                  <path 
-                    d="M 42,50 L 47,55 L 56,43" 
-                    className="stroke-emerald-500 dark:stroke-emerald-400" 
-                    strokeWidth="5" 
-                  />
-                  {/* Arrow-head tip on the right side of the checkmark */}
-                  <path 
-                    d="M 50,43 H 56 V 49" 
-                    className="stroke-emerald-500 dark:stroke-emerald-400" 
-                    strokeWidth="4.5" 
-                  />
+                  <circle cx="50" cy="50" r="16" className="stroke-zinc-950 fill-white" strokeWidth="5" />
+                  <path d="M 43,50 L 48,55 L 57,44" className="stroke-violet-600" strokeWidth="5.5" />
                 </g>
               </svg>
             </div>
-            
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-display font-black text-xl tracking-tight text-slate-900 dark:text-white leading-none">
-                  EXACT
-                </span>
-                <span className="font-display font-black text-xl tracking-tight text-emerald-500 dark:text-emerald-400 leading-none">
-                  PAY
-                </span>
-              </div>
-              <span className="text-[8.5px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase mt-1 leading-none">
-                Secure QR & Payments
-              </span>
-            </div>
+            <span className="font-display font-extrabold text-xl tracking-tight text-zinc-950 dark:text-white">
+              EXACT <span className="text-violet-600 dark:text-[#d4ff00]">PAY</span>
+            </span>
           </a>
 
-          {/* Navigation Links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-600 dark:text-slate-300">
-            <a href="#payment-generator-form" className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-200">
+          {/* Zone 2: Clean Single-Line Nav Links */}
+          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            <a
+              href="#payment-generator-form"
+              className="hover:text-zinc-950 dark:hover:text-[#d4ff00] underline-offset-4 hover:underline decoration-2 decoration-[#d4ff00] transition-colors whitespace-nowrap shrink-0"
+            >
               Generator
             </a>
-            <a href="#why-exact-pay" className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-200">
+            <a
+              href="#why-exact-pay"
+              className="hover:text-zinc-950 dark:hover:text-[#d4ff00] underline-offset-4 hover:underline decoration-2 decoration-[#d4ff00] transition-colors whitespace-nowrap shrink-0"
+            >
               Why Exact Pay
             </a>
-            <a href="#how-to-generate" className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-200">
+            <a
+              href="#how-to-generate"
+              className="hover:text-zinc-950 dark:hover:text-[#d4ff00] underline-offset-4 hover:underline decoration-2 decoration-[#d4ff00] transition-colors whitespace-nowrap shrink-0"
+            >
               How It Works
             </a>
-            <a href="#faq" className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors duration-200">
+            <a
+              href="#faq"
+              className="hover:text-zinc-950 dark:hover:text-[#d4ff00] underline-offset-4 hover:underline decoration-2 decoration-[#d4ff00] transition-colors whitespace-nowrap shrink-0"
+            >
               FAQ
             </a>
           </nav>
 
-          {/* Action Buttons (Desktop) */}
-          <div className="hidden md:flex items-center gap-2.5">
-            {!isPro && (
-              <button
-                type="button"
-                onClick={() => openPaymentModal('status')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500/50 text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold text-xs transition-all cursor-pointer whitespace-nowrap"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Restore Pro</span>
-              </button>
-            )}
-
+          {/* Zone 3: Primary Action & Theme Toggle */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => openPaymentModal('pro')}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-bold text-xs transition-all cursor-pointer border whitespace-nowrap ${
+              className={`pop-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl font-extrabold text-xs cursor-pointer whitespace-nowrap shrink-0 ${
                 isPro
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-amber-500/15 hover:bg-amber-500 border-amber-500/40 text-amber-600 dark:text-amber-400 hover:text-white'
+                  ? 'bg-emerald-400 text-zinc-950'
+                  : 'bg-[#d4ff00] text-zinc-950 hover:bg-[#e1ff4d]'
               }`}
             >
-              <Crown className="w-3.5 h-3.5" />
+              <Crown className="w-3.5 h-3.5 shrink-0" />
               <span>{isPro ? 'Pro Active' : 'Go Pro'}</span>
             </button>
-
-            <PWAInstallButton variant="header" />
-
-            <a
-              href="#payment-generator-form"
-              className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-5 py-2 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 text-xs tracking-wide flex items-center gap-1 whitespace-nowrap"
-            >
-              Generate Free →
-            </a>
             <ThemeToggle />
           </div>
 
-          {/* Mobile Hamburguer Toggle Button */}
-          <div className="flex md:hidden items-center gap-3">
+          {/* Mobile Hamburger Toggle */}
+          <div className="flex md:hidden items-center gap-2.5 shrink-0">
             <ThemeToggle />
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900 border border-slate-100 dark:border-slate-900 transition-colors cursor-pointer"
+              className="w-10 h-10 flex items-center justify-center rounded-xl border-2 border-zinc-950 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-[2px_2px_0px_0px_#09090b] dark:shadow-[2px_2px_0px_0px_#d4ff00] cursor-pointer"
               aria-label="Toggle mobile menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
         {/* Mobile Navigation Panel */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-100 dark:border-slate-900 bg-white dark:bg-slate-950 px-4 py-6 flex flex-col gap-4 text-base font-semibold animate-slideDown shadow-xl">
+          <div className="md:hidden border-t-2 border-zinc-950 dark:border-zinc-800 bg-[#FAF9F5] dark:bg-zinc-950 px-4 py-5 flex flex-col gap-3.5 text-sm font-bold animate-slideDown">
             <a
               href="#payment-generator-form"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-slate-600 dark:text-slate-300 hover:text-emerald-500 dark:hover:text-emerald-400 py-1 transition-colors text-sm"
+              className="text-zinc-800 dark:text-zinc-200 hover:text-violet-600 dark:hover:text-[#d4ff00] py-1"
             >
               Generator
             </a>
             <a
               href="#why-exact-pay"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-slate-600 dark:text-slate-300 hover:text-emerald-500 dark:hover:text-emerald-400 py-1 transition-colors text-sm"
+              className="text-zinc-800 dark:text-zinc-200 hover:text-violet-600 dark:hover:text-[#d4ff00] py-1"
             >
               Why Exact Pay
             </a>
             <a
               href="#how-to-generate"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-slate-600 dark:text-slate-300 hover:text-emerald-500 dark:hover:text-emerald-400 py-1 transition-colors text-sm"
+              className="text-zinc-800 dark:text-zinc-200 hover:text-violet-600 dark:hover:text-[#d4ff00] py-1"
             >
               How It Works
             </a>
             <a
               href="#faq"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-slate-600 dark:text-slate-300 hover:text-emerald-500 dark:hover:text-emerald-400 py-1 transition-colors text-sm"
+              className="text-zinc-800 dark:text-zinc-200 hover:text-violet-600 dark:hover:text-[#d4ff00] py-1"
             >
               FAQ
             </a>
 
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-900 grid grid-cols-2 gap-2.5">
+            <div className="pt-3 border-t-2 border-zinc-200 dark:border-zinc-800 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   openPaymentModal('pro');
                 }}
-                className="py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                className="pop-btn py-2.5 px-3 rounded-xl bg-[#d4ff00] text-zinc-950 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Crown className="w-3.5 h-3.5" />
-                <span>{isPro ? 'Pro Active' : 'Unlock Pro'}</span>
+                <span>{isPro ? 'Pro Active' : 'Go Pro'}</span>
               </button>
               <button
                 type="button"
@@ -661,7 +566,7 @@ export default function App() {
                   setMobileMenuOpen(false);
                   openPaymentModal('status');
                 }}
-                className="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                className="pop-btn py-2.5 px-3 rounded-xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Restore Pro</span>
@@ -669,43 +574,65 @@ export default function App() {
             </div>
 
             <PWAInstallButton variant="mobile" onAction={() => setMobileMenuOpen(false)} />
-
-            <a
-              href="#payment-generator-form"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-semibold py-2.5 rounded-full shadow-lg shadow-emerald-500/20 text-xs mt-1"
-            >
-              Generate Free →
-            </a>
           </div>
         )}
-
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16 text-center">
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 sm:pb-12 text-center">
         <div className="max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>No Signup • 100% Free • 100% Secure</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight min-h-[96px] sm:min-h-[120px] md:min-h-[144px]">
-            Free UPI QR Code & <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 dark:from-emerald-400 dark:to-teal-500">
-              {typedText}
-            </span>
-            <span className="inline-block ml-1 text-emerald-500 dark:text-emerald-400 animate-pulse">|</span>
-          </h1>
-          <p className="mt-6 text-slate-600 dark:text-slate-400 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
-            Instantly generate scannable digital payment badges and direct links. Perfect for merchants, freelancers, and small businesses.
+          {/* Unboxed clean metadata eyebrow */}
+          <p className="text-xs sm:text-sm font-semibold text-zinc-600 dark:text-zinc-400 tracking-tight mb-4">
+            <span>Zero Signup</span>
+            <span className="mx-2 text-violet-600 dark:text-[#d4ff00]" aria-hidden="true">·</span>
+            <span>100% Browser-Based</span>
+            <span className="mx-2 text-violet-600 dark:text-[#d4ff00]" aria-hidden="true">·</span>
+            <span>NPCI UPI Standard</span>
           </p>
+
+          <h1
+            className="font-display font-extrabold text-zinc-950 dark:text-white tracking-tight leading-[1.12] text-balance"
+            style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.85rem)' }}
+          >
+            Drop Instant UPI QRs{' '}
+            <span className="inline-block bg-[#d4ff00] text-zinc-950 px-3 sm:px-4 py-0.5 sm:py-1 rounded-2xl border-2 border-zinc-950 shadow-[4px_4px_0px_0px_#09090b] -rotate-1 mt-1.5 sm:mt-0 whitespace-nowrap">
+              &amp; Payment Links
+            </span>
+          </h1>
+
+          <p className="mt-5 text-zinc-600 dark:text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+            Create bold, scannable UPI QR cards and shareable pay links in seconds. Zero fees, zero data tracking—built for creators, indie shops, and split-bill squads.
+          </p>
+
+          {/* Secondary Utility Actions */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#payment-generator-form"
+              className="pop-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm whitespace-nowrap shrink-0"
+            >
+              <span>Create QR Now</span>
+              <ArrowDownRight className="w-4 h-4" />
+            </a>
+
+            {!isPro && (
+              <button
+                type="button"
+                onClick={() => openPaymentModal('status')}
+                className="pop-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-bold text-sm cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="w-4 h-4 text-violet-600 dark:text-[#d4ff00]" />
+                <span>Restore Pro (UTR)</span>
+              </button>
+            )}
+
+            <PWAInstallButton variant="header" />
+          </div>
         </div>
       </section>
 
       {/* Main Generator Workspace */}
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-24">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
           {/* Form Side (Column span 7) */}
           <div className="lg:col-span-7">
             <GeneratorForm
@@ -731,14 +658,13 @@ export default function App() {
               onOpenRestorePro={() => openPaymentModal('status')}
             />
           </div>
-
         </div>
       </main>
 
       {/* Infinite scrolling brand marquee */}
       <Marquee />
 
-      {/* Why Exact Pay Features Grid */}
+      {/* Why Exact Pay Asymmetric Bento Grid */}
       <WhyExactPay />
 
       {/* Step by Step Generation Guide */}
@@ -773,8 +699,6 @@ export default function App() {
 
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
-
     </div>
   );
 }
-

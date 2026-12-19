@@ -5,85 +5,85 @@ import { PaymentData, QRTheme } from './types';
 export const qrThemes: QRTheme[] = [
   {
     id: 'emerald',
-    name: 'Emerald Zen',
-    bgGradient: 'from-emerald-500 to-teal-600',
-    primaryColor: '#10b981',
-    textColor: '#ffffff',
-    qrColor: '#064e3b',
+    name: 'Acid Lime',
+    bgGradient: 'from-[#D4FF00] via-lime-300 to-emerald-400',
+    primaryColor: '#84cc16',
+    textColor: '#09090b',
+    qrColor: '#09090b',
   },
   {
     id: 'blue',
-    name: 'Royal Ocean',
-    bgGradient: 'from-blue-600 to-indigo-700',
-    primaryColor: '#2563eb',
+    name: 'Hyper Cobalt',
+    bgGradient: 'from-violet-600 via-indigo-600 to-blue-600',
+    primaryColor: '#4f46e5',
     textColor: '#ffffff',
-    qrColor: '#1e3a8a',
+    qrColor: '#1e1b4b',
   },
   {
     id: 'rose',
-    name: 'Sunset Rose',
-    bgGradient: 'from-rose-500 via-pink-500 to-orange-500',
+    name: 'Bubblegum Pop',
+    bgGradient: 'from-pink-500 via-rose-500 to-orange-400',
     primaryColor: '#f43f5e',
     textColor: '#ffffff',
     qrColor: '#881337',
   },
   {
     id: 'amber',
-    name: 'Warm Amber',
-    bgGradient: 'from-amber-500 to-orange-600',
-    primaryColor: '#f59e0b',
+    name: 'Solar Tangerine',
+    bgGradient: 'from-amber-400 via-orange-500 to-rose-500',
+    primaryColor: '#f97316',
     textColor: '#ffffff',
-    qrColor: '#78350f',
+    qrColor: '#7c2d12',
   },
   {
     id: 'dark',
-    name: 'Cosmic Slate',
-    bgGradient: 'from-slate-800 to-slate-950',
-    primaryColor: '#475569',
+    name: 'Obsidian Club',
+    bgGradient: 'from-zinc-900 via-neutral-900 to-zinc-950',
+    primaryColor: '#27272a',
     textColor: '#ffffff',
-    qrColor: '#0f172a',
+    qrColor: '#09090b',
   },
   {
     id: 'minimal',
-    name: 'Sleek Light',
-    bgGradient: 'from-slate-50 to-slate-100 border border-slate-200',
-    primaryColor: '#1e293b',
-    textColor: '#1e293b',
-    qrColor: '#1e293b',
+    name: 'Clean Paper',
+    bgGradient: 'from-[#FAF9F5] to-zinc-100 border-2 border-zinc-950',
+    primaryColor: '#09090b',
+    textColor: '#09090b',
+    qrColor: '#09090b',
   },
   // Pro Exclusive Themes (Unlocked via UPI)
   {
     id: 'gold-luxe',
-    name: 'Gold Luxe',
-    bgGradient: 'from-amber-400 via-yellow-500 to-amber-600',
+    name: '24K Drip',
+    bgGradient: 'from-yellow-300 via-amber-400 to-orange-500',
     primaryColor: '#d97706',
-    textColor: '#ffffff',
-    qrColor: '#78350f',
+    textColor: '#09090b',
+    qrColor: '#451a03',
     isPro: true,
   },
   {
     id: 'midnight-royal',
-    name: 'Midnight Royal',
-    bgGradient: 'from-indigo-900 via-purple-900 to-slate-950',
-    primaryColor: '#6366f1',
+    name: 'Ultraviolet',
+    bgGradient: 'from-fuchsia-600 via-purple-700 to-indigo-950',
+    primaryColor: '#9333ea',
     textColor: '#ffffff',
-    qrColor: '#312e81',
+    qrColor: '#3b0764',
     isPro: true,
   },
   {
     id: 'emerald-carbon',
-    name: 'Emerald Carbon',
-    bgGradient: 'from-emerald-950 via-teal-900 to-slate-950',
-    primaryColor: '#059669',
+    name: 'Cyber Mint',
+    bgGradient: 'from-zinc-950 via-emerald-900 to-teal-700',
+    primaryColor: '#10b981',
     textColor: '#ffffff',
     qrColor: '#064e3b',
     isPro: true,
   },
   {
     id: 'crimson-velvet',
-    name: 'Crimson Velvet',
-    bgGradient: 'from-red-700 via-rose-800 to-slate-950',
-    primaryColor: '#be123c',
+    name: 'Cherry Bomb',
+    bgGradient: 'from-rose-600 via-red-700 to-zinc-950',
+    primaryColor: '#e11d48',
     textColor: '#ffffff',
     qrColor: '#881337',
     isPro: true,
@@ -209,48 +209,50 @@ export async function downloadStyledQR(
   ctx.scale(scale, scale);
 
   // 3. Draw Background Gradient/Color
+  const isLightCard = theme.id === 'minimal' || theme.id === 'emerald' || theme.id === 'gold-luxe';
   if (theme.id === 'minimal') {
-    // Draw plain elegant white background with subtle border
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#FAF9F5';
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-    ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeStyle = '#09090b';
     ctx.lineWidth = 16;
     ctx.strokeRect(8, 8, canvasWidth - 16, canvasHeight - 16);
   } else {
-    // Create elegant gradient matching the selected theme
     const gradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
     if (theme.id === 'emerald') {
-      gradient.addColorStop(0, '#10b981');
-      gradient.addColorStop(1, '#0f766e');
+      gradient.addColorStop(0, '#d4ff00');
+      gradient.addColorStop(0.55, '#bef264');
+      gradient.addColorStop(1, '#34d399');
     } else if (theme.id === 'blue') {
-      gradient.addColorStop(0, '#2563eb');
-      gradient.addColorStop(1, '#1d4ed8');
+      gradient.addColorStop(0, '#7c3aed');
+      gradient.addColorStop(0.5, '#4f46e5');
+      gradient.addColorStop(1, '#2563eb');
     } else if (theme.id === 'rose') {
-      gradient.addColorStop(0, '#f43f5e');
-      gradient.addColorStop(0.5, '#ec4899');
-      gradient.addColorStop(1, '#f97316');
+      gradient.addColorStop(0, '#ec4899');
+      gradient.addColorStop(0.5, '#f43f5e');
+      gradient.addColorStop(1, '#fb923c');
     } else if (theme.id === 'amber') {
-      gradient.addColorStop(0, '#f59e0b');
-      gradient.addColorStop(1, '#ea580c');
-    } else if (theme.id === 'dark') {
-      gradient.addColorStop(0, '#1e293b');
-      gradient.addColorStop(1, '#020617');
-    } else if (theme.id === 'gold-luxe') {
       gradient.addColorStop(0, '#fbbf24');
-      gradient.addColorStop(0.5, '#eab308');
-      gradient.addColorStop(1, '#b45309');
+      gradient.addColorStop(0.5, '#f97316');
+      gradient.addColorStop(1, '#f43f5e');
+    } else if (theme.id === 'dark') {
+      gradient.addColorStop(0, '#18181b');
+      gradient.addColorStop(1, '#09090b');
+    } else if (theme.id === 'gold-luxe') {
+      gradient.addColorStop(0, '#fde047');
+      gradient.addColorStop(0.5, '#fbbf24');
+      gradient.addColorStop(1, '#f97316');
     } else if (theme.id === 'midnight-royal') {
-      gradient.addColorStop(0, '#312e81');
-      gradient.addColorStop(0.5, '#581c87');
-      gradient.addColorStop(1, '#020617');
+      gradient.addColorStop(0, '#c026d3');
+      gradient.addColorStop(0.5, '#7e22ce');
+      gradient.addColorStop(1, '#1e1b4b');
     } else if (theme.id === 'emerald-carbon') {
-      gradient.addColorStop(0, '#022c22');
-      gradient.addColorStop(0.5, '#134e4a');
-      gradient.addColorStop(1, '#020617');
+      gradient.addColorStop(0, '#09090b');
+      gradient.addColorStop(0.5, '#064e3b');
+      gradient.addColorStop(1, '#0f766e');
     } else if (theme.id === 'crimson-velvet') {
-      gradient.addColorStop(0, '#b91c1c');
-      gradient.addColorStop(0.5, '#9f1239');
-      gradient.addColorStop(1, '#020617');
+      gradient.addColorStop(0, '#e11d48');
+      gradient.addColorStop(0.5, '#b91c1c');
+      gradient.addColorStop(1, '#09090b');
     }
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
@@ -258,16 +260,16 @@ export async function downloadStyledQR(
 
   // 4. Draw Header Card/Details
   ctx.textAlign = 'center';
-  ctx.fillStyle = theme.id === 'minimal' ? '#0f172a' : '#ffffff';
+  ctx.fillStyle = isLightCard ? '#09090b' : '#ffffff';
 
   // App Logo
-  ctx.font = 'bold 42px "Space Grotesk", "Inter", sans-serif';
-  ctx.fillText('Exact Pay', canvasWidth / 2, 90);
+  ctx.font = '800 44px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('EXACT PAY', canvasWidth / 2, 90);
 
   // Subtitle
-  ctx.font = '500 24px "Inter", sans-serif';
-  ctx.fillStyle = theme.id === 'minimal' ? '#64748b' : 'rgba(255, 255, 255, 0.8)';
-  ctx.fillText('SCAN AND PAY WITH ANY UPI APP', canvasWidth / 2, 135);
+  ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = isLightCard ? 'rgba(9, 9, 11, 0.7)' : 'rgba(255, 255, 255, 0.85)';
+  ctx.fillText('SCAN & PAY WITH ANY UPI APP', canvasWidth / 2, 135);
 
   // 5. Draw White Card Container for the QR Code
   const cardWidth = 520;
@@ -430,7 +432,7 @@ export async function downloadStyledQR(
 
   const maxTextWidth = canvasWidth - 100;
   const textStartY = 780;
-  ctx.fillStyle = theme.id === 'minimal' ? '#1e293b' : '#ffffff';
+  ctx.fillStyle = isLightCard ? '#09090b' : '#ffffff';
 
   // Payee Name
   const payeeLabel = data.payeeName ? data.payeeName.trim() : 'UPI Payment';
@@ -439,14 +441,14 @@ export async function downloadStyledQR(
     canvasWidth / 2,
     textStartY,
     maxTextWidth,
-    'bold',
+    '800',
     36,
     22,
-    '"Inter", sans-serif'
+    '"Bricolage Grotesque", "Plus Jakarta Sans", sans-serif'
   );
 
   // UPI ID or Account Details
-  ctx.fillStyle = theme.id === 'minimal' ? '#475569' : 'rgba(255, 255, 255, 0.9)';
+  ctx.fillStyle = isLightCard ? 'rgba(9, 9, 11, 0.8)' : 'rgba(255, 255, 255, 0.9)';
   const accountLabel =
     tab === 'upi'
       ? data.upiId.trim()
@@ -463,7 +465,7 @@ export async function downloadStyledQR(
     canvasWidth / 2,
     textStartY + 45,
     maxTextWidth,
-    '500',
+    '600',
     24,
     15,
     '"JetBrains Mono", monospace'
@@ -472,7 +474,7 @@ export async function downloadStyledQR(
   // Amount & Note row (if available)
   let extraInfoY = textStartY + 100;
   if (data.amount) {
-    ctx.fillStyle = theme.id === 'minimal' ? '#0f172a' : '#ffffff';
+    ctx.fillStyle = isLightCard ? '#09090b' : '#ffffff';
     const formattedAmount = parseFloat(data.amount);
     const amountText = !isNaN(formattedAmount)
       ? `₹${formattedAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`
@@ -486,13 +488,13 @@ export async function downloadStyledQR(
       '800',
       48,
       28,
-      '"Space Grotesk", sans-serif'
+      '"Bricolage Grotesque", sans-serif'
     );
     extraInfoY += 50;
   }
 
   if (data.note) {
-    ctx.fillStyle = theme.id === 'minimal' ? '#64748b' : 'rgba(255, 255, 255, 0.7)';
+    ctx.fillStyle = isLightCard ? 'rgba(9, 9, 11, 0.65)' : 'rgba(255, 255, 255, 0.75)';
     drawFittedLine(
       `"${data.note.trim()}"`,
       canvasWidth / 2,
@@ -501,14 +503,14 @@ export async function downloadStyledQR(
       'italic',
       22,
       15,
-      '"Inter", sans-serif'
+      '"Plus Jakarta Sans", sans-serif'
     );
   }
 
   // 8. Draw "by Exact Pay" Branding at the very bottom (omitted for Pro clean print standee)
   if (!highResNoWatermark) {
-    ctx.fillStyle = theme.id === 'minimal' ? '#94a3b8' : 'rgba(255, 255, 255, 0.5)';
-    ctx.font = '600 20px "Space Grotesk", "Inter", sans-serif';
+    ctx.fillStyle = isLightCard ? 'rgba(9, 9, 11, 0.5)' : 'rgba(255, 255, 255, 0.55)';
+    ctx.font = '700 20px "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif';
     ctx.fillText('by Exact Pay', canvasWidth / 2, canvasHeight - 60);
   }
 
@@ -529,3 +531,21 @@ export async function downloadStyledQR(
   downloadLink.click();
   document.body.removeChild(downloadLink);
 }
+
+export function isFirestoreOfflineError(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = String((error as { code?: unknown }).code || '').toLowerCase();
+    if (code === 'permission-denied') return false;
+    if (code === 'unavailable') return true;
+  }
+  const msg = (error instanceof Error ? error.message : String(error || '')).toLowerCase();
+  if (msg.includes('missing or insufficient permissions') || msg.includes('permission-denied')) {
+    return false;
+  }
+  return (
+    msg.includes('the client is offline') ||
+    msg.includes('could not reach cloud firestore backend') ||
+    msg.includes("backend didn't respond")
+  );
+}
+
