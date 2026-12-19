@@ -18,6 +18,7 @@
     <title>Exact Pay — Free UPI QR Code & Payment Link Generator</title>
     <meta name="description" content="Create free, scannable UPI QR codes and shareable payment links in seconds. Works with GPay, PhonePe, Paytm & BHIM — 100% private and browser-based." />
     <meta name="application-name" content="Exact Pay" />
+    <meta name="author" content="Dinesh Padoliya" />
     <meta property="og:site_name" content="Exact Pay" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://exact-pay.vercel.app/" />
@@ -33,10 +34,18 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Person",
+            "@id": "https://exact-pay.vercel.app/#creator",
+            "name": "Dinesh Padoliya",
+            "url": "https://exact-pay.vercel.app/"
+          },
+          {
             "@type": "WebSite",
             "name": "Exact Pay",
             "alternateName": "ExactPay",
-            "url": "https://exact-pay.vercel.app/"
+            "url": "https://exact-pay.vercel.app/",
+            "author": { "@id": "https://exact-pay.vercel.app/#creator" },
+            "creator": { "@id": "https://exact-pay.vercel.app/#creator" }
           },
           {
             "@type": "WebApplication",
@@ -44,12 +53,43 @@
             "url": "https://exact-pay.vercel.app/",
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "All",
-            "description": "Free UPI QR code and shareable payment link generator for GPay, PhonePe, Paytm, and BHIM.",
+            "description": "Free UPI QR code and shareable payment link generator for GPay, PhonePe, Paytm, and BHIM. Designed and developed by Dinesh Padoliya.",
+            "author": { "@id": "https://exact-pay.vercel.app/#creator" },
+            "creator": { "@id": "https://exact-pay.vercel.app/#creator" },
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "INR"
             }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Who developed Exact Pay?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Exact Pay is designed and developed by Dinesh Padoliya as a free, serverless UPI QR code and payment link generator for Indian merchants, freelancers, and small businesses."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there a cost or transaction limit using Exact Pay?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No, Exact Pay is completely free. It does not charge transaction commissions or subscription fees."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is my private financial data secured?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Exact Pay is 100% serverless and private. All QR code rendering and UPI link generation happen locally in your browser."
+                }
+              }
+            ]
           }
         ]
       }

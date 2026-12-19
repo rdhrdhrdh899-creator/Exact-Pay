@@ -202,13 +202,21 @@ export default function Footer({
             </div>
           </div>
 
-          {/* Made for India */}
-          {siteConfig.footerBadgeText.trim() && (
-            <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-slate-400">{siteConfig.footerBadgeText}</span>
-            </div>
-          )}
+          {/* Developer Credit & India Badge */}
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1.5 text-slate-400">
+            <span>
+              Developed by <strong className="font-semibold text-white">Dinesh Padoliya</strong>
+            </span>
+            {siteConfig.footerBadgeText.trim() && (
+              <>
+                <span className="text-slate-700" aria-hidden="true">·</span>
+                <div className="flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>{siteConfig.footerBadgeText}</span>
+                </div>
+              </>
+            )}
+          </div>
 
         </div>
 

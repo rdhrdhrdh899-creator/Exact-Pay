@@ -26,6 +26,10 @@ const faqList: FAQItem[] = [
   {
     question: 'Can I print the downloaded QR codes for my physical shop?',
     answer: 'Yes! Our "Download QR" feature generates a high-resolution, stylish, and contrast-optimized JPEG (.jpg) file specifically designed for clear print and screen rendering. You can print it as stickers, table displays, or share it on WhatsApp/Telegram so customers can pay your shop instantly.'
+  },
+  {
+    question: 'Who developed Exact Pay?',
+    answer: 'Exact Pay is designed and developed by Dinesh Padoliya as a free, serverless UPI QR code and payment link generator for Indian merchants, freelancers, and small businesses.'
   }
 ];
 
