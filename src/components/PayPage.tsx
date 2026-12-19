@@ -6,12 +6,13 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Loader2,
   ShieldCheck,
   Smartphone,
   AlertCircle,
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
-import { qrThemes } from '../utils';
+import { downloadStyledQR, qrThemes } from '../utils';
 
 interface PayPageProps {
   onBackHome: () => void;
@@ -22,6 +23,7 @@ const VALID_PA_REGEX = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]{2,}$/;
 export default function PayPage({ onBackHome }: PayPageProps) {
   const [qrUrl, setQrUrl] = useState('');
   const [copiedId, setCopiedId] = useState(false);
+  const [savingQr, setSavingQr] = useState(false);
 
   const parsed = useMemo(() => {
     if (typeof window === 'undefined') {
@@ -106,15 +108,42 @@ export default function PayPage({ onBackHome }: PayPageProps) {
     }
   };
 
-  const handleDownloadQr = () => {
-    if (!qrUrl) return;
-    const link = document.createElement('a');
-    link.href = qrUrl;
-    const safeName = (parsed.pn || 'payment').replace(/[^a-z0-9]/gi, '_').toLowerCase();
-    link.download = `exactpay_${safeName}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownloadQr = async () => {
+    if (!qrUrl || savingQr) return;
+    setSavingQr(true);
+    try {
+      if (isBankNpci) {
+        const [acc, domain] = parsed.pa.split('@');
+        const ifsc = (domain || '').replace(/\.ifsc\.npci$/i, '').toUpperCase();
+        await downloadStyledQR(
+          'bank',
+          {
+            upiId: '',
+            payeeName: parsed.pn,
+            amount: parsed.am,
+            note: parsed.tn,
+            accountNo: acc,
+            ifsc,
+          },
+          parsed.themeId
+        );
+      } else {
+        await downloadStyledQR(
+          'upi',
+          {
+            upiId: parsed.pa,
+            payeeName: parsed.pn,
+            amount: parsed.am,
+            note: parsed.tn,
+          },
+          parsed.themeId
+        );
+      }
+    } catch (err) {
+      console.error('Branded QR download failed', err);
+    } finally {
+      setSavingQr(false);
+    }
   };
 
   return (
@@ -260,12 +289,17 @@ export default function PayPage({ onBackHome }: PayPageProps) {
                   <button
                     type="button"
                     onClick={handleDownloadQr}
-                    className={`w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    disabled={savingQr}
+                    className={`w-full py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 ${
                       isBankNpci ? 'sm:col-span-2' : ''
                     }`}
                   >
-                    <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span>Save QR (Scan Gallery)</span>
+                    {savingQr ? (
+                      <Loader2 className="w-3.5 h-3.5 text-emerald-500 animate-spin shrink-0" />
+                    ) : (
+                      <Download className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    )}
+                    <span>{savingQr ? 'Saving...' : 'Save QR (Scan Gallery)'}</span>
                   </button>
                 )}
               </div>

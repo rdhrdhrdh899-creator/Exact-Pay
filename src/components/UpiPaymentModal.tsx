@@ -29,6 +29,7 @@ import {
   subscribeUtrStatus,
   UTR_REGEX,
 } from '../services/paymentService';
+import { downloadStyledQR } from '../utils';
 
 export type ModalTab = 'pro' | 'status';
 
@@ -56,6 +57,7 @@ export default function UpiPaymentModal({
   const [activeTab, setActiveTab] = useState<ModalTab>(initialTab);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [upiCopied, setUpiCopied] = useState(false);
+  const [savingQr, setSavingQr] = useState(false);
 
   // Payment submission form fields (NO screenshot upload — UTR only)
   const [payerName, setPayerName] = useState('');
@@ -168,14 +170,25 @@ export default function UpiPaymentModal({
     }
   };
 
-  const handleDownloadProQr = () => {
-    if (!qrDataUrl) return;
-    const link = document.createElement('a');
-    link.href = qrDataUrl;
-    link.download = `exactpay_pro_qr_${activeAmount}.png`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownloadProQr = async () => {
+    if (!qrDataUrl || savingQr) return;
+    setSavingQr(true);
+    try {
+      await downloadStyledQR(
+        'upi',
+        {
+          upiId: merchantConfig.upiId.trim(),
+          payeeName: merchantConfig.payeeName.trim() || 'Exact Pay',
+          amount: activeAmount > 0 ? activeAmount.toFixed(2) : '',
+          note: upiNote,
+        },
+        'emerald'
+      );
+    } catch (err) {
+      console.error('Branded QR download failed', err);
+    } finally {
+      setSavingQr(false);
+    }
   };
 
   const handleSubmitUtr = async (e: FormEvent) => {
@@ -587,10 +600,15 @@ export default function UpiPaymentModal({
                     <button
                       type="button"
                       onClick={handleDownloadProQr}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                      disabled={savingQr}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer disabled:opacity-60"
                     >
-                      <Download className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Save QR</span>
+                      {savingQr ? (
+                        <Loader2 className="w-3.5 h-3.5 text-emerald-500 animate-spin" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5 text-emerald-500" />
+                      )}
+                      <span>{savingQr ? 'Saving...' : 'Save QR'}</span>
                     </button>
                   )}
 
