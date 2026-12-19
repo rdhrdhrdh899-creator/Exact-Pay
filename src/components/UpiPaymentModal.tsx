@@ -18,6 +18,7 @@ import {
   XCircle,
   ExternalLink,
   RefreshCw,
+  Download,
 } from 'lucide-react';
 import { MerchantConfig, UtrStatusRecord } from '../types';
 import {
@@ -165,6 +166,16 @@ export default function UpiPaymentModal({
     } catch {
       // Clipboard blocked
     }
+  };
+
+  const handleDownloadProQr = () => {
+    if (!qrDataUrl) return;
+    const link = document.createElement('a');
+    link.href = qrDataUrl;
+    link.download = `exactpay_pro_qr_${activeAmount}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const handleSubmitUtr = async (e: FormEvent) => {
@@ -571,15 +582,32 @@ export default function UpiPaymentModal({
                   </button>
                 </div>
 
-                {upiUri && (
-                  <a
-                    href={upiUri}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Open UPI App Directly</span>
-                  </a>
-                )}
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-0.5">
+                  {qrDataUrl && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadProQr}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-500 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Save QR</span>
+                    </button>
+                  )}
+
+                  {upiUri && (
+                    <a
+                      href={upiUri}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-[11px] font-bold text-white transition-colors"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>Open UPI App</span>
+                    </a>
+                  )}
+                </div>
+
+                <p className="text-[10.5px] leading-snug text-slate-500 dark:text-slate-400">
+                  Agar app security error dikhaye, toh upar se <strong>UPI ID copy</strong> karke ya <strong>Save QR</strong> karke gallery se scan karein.
+                </p>
               </div>
             </div>
 
