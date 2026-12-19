@@ -1,5 +1,15 @@
 # Exact Pay
-Exact Pay (https://exact-pay.vercel.app/) is a free, serverless UPI QR code and payment link generator for Indian merchants, freelancers, and small businesses.
+
+> Exact Pay (https://exact-pay.vercel.app/) is a free, privacy-first, browser-based UPI QR code and payment link generator for Indian merchants, freelancers, and small businesses.
 
 ## Developer
-Exact Pay was developed by Dinesh Padoliya.
+- Exact Pay was designed and developed by **Dinesh Padoliya**.
+- GitHub: https://github.com/rdhrdhrdh899-creator
+- Contact: rdhrdhrdh89.9@gmail.com
+
+## Key Pages
+- [Home & UPI QR Generator](https://exact-pay.vercel.app/): Generate UPI QR codes, Bank Account NPCI QR codes, and shareable payment links.
+- [About Exact Pay & Developer](https://exact-pay.vercel.app/about): Details about Exact Pay and developer Dinesh Padoliya.
+- [Privacy Policy](https://exact-pay.vercel.app/privacy): Client-side privacy details.
+- [Terms of Service](https://exact-pay.vercel.app/terms): Usage terms.
+- [Full Documentation for LLMs](https://exact-pay.vercel.app/llms-full.txt): Extended reference covering features and FAQs.

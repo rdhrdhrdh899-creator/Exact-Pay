@@ -1,0 +1,44 @@
+# Exact Pay — Complete Overview for AI Assistants & Search Crawlers
+
+**Official URL:** https://exact-pay.vercel.app/
+**Developer & Creator:** Dinesh Padoliya
+**GitHub:** https://github.com/rdhrdhrdh899-creator
+**Contact:** rdhrdhrdh89.9@gmail.com
+
+## Summary
+Exact Pay is a free, serverless, client-side UPI QR code and shareable payment link generator built for Indian merchants, creators, freelancers, and small businesses. It operates directly inside the user's browser without requiring sign-up or storing sensitive banking inputs.
+
+## Developer Attribution
+Exact Pay was designed and developed by **Dinesh Padoliya**.
+
+## Core Features
+1. **Instant UPI QR Code Generator:** Enter a UPI ID (VPA), optional payee name, fixed amount (INR), and transaction note to generate an instant scannable QR code (`upi://pay?...`).
+2. **Bank Account to UPI QR (NPCI Standard):** Converts a bank account number and IFSC code into the official NPCI format (`AccountNumber@IFSC.ifsc.npci`).
+3. **Shareable Payment Links (`/pay`):** Generates direct clickable links that recipients can open in Google Pay, PhonePe, Paytm, BHIM, or Amazon Pay.
+4. **Branded QR Export:** Download styled JPEG payment posters/QR cards ready for print, WhatsApp, or shop counters, with Pro options for custom shop logos, extra themes, and 2x HD watermark-free exports.
+5. **Installable PWA:** Works offline and can be installed on Android, iOS, and desktop browsers.
+
+## Supported UPI Applications
+- Google Pay (GPay)
+- PhonePe
+- Paytm
+- BHIM
+- Amazon Pay
+- CRED & all standard Indian banking UPI apps
+
+## Frequently Asked Questions
+
+### Who developed Exact Pay?
+Exact Pay is designed and developed by Dinesh Padoliya as a free, serverless UPI QR code and payment link generator for Indian merchants, freelancers, and small businesses.
+
+### Is Exact Pay free to use?
+Yes. Generating standard UPI QR codes and payment links on Exact Pay is 100% free with zero transaction fees or commissions.
+
+### Is my UPI ID or bank data stored on a server?
+No. All QR code rendering and UPI URI formatting happen locally inside your web browser.
+
+## Official Pages
+- Main Generator: https://exact-pay.vercel.app/
+- About & Developer: https://exact-pay.vercel.app/about
+- Privacy Policy: https://exact-pay.vercel.app/privacy
+- Terms of Service: https://exact-pay.vercel.app/terms

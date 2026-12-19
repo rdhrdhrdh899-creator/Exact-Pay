@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import UpiPaymentModal, { ModalTab } from './components/UpiPaymentModal';
 import AdminDashboard from './components/AdminDashboard';
 import LegalPage from './components/LegalPage';
+import AboutPage from './components/AboutPage';
 import PayPage from './components/PayPage';
 import PWAInstallButton from './components/PWAInstallButton';
 import OfflineIndicator from './components/OfflineIndicator';
@@ -36,13 +37,14 @@ import {
 
 const LAST_UTR_STORAGE_KEY = 'exactpay_last_utr';
 
-type AppRoute = 'home' | 'admin' | 'privacy' | 'terms' | 'pay';
+type AppRoute = 'home' | 'admin' | 'about' | 'privacy' | 'terms' | 'pay';
 
 function getRouteFromLocation(): AppRoute {
   if (typeof window === 'undefined') return 'home';
   const path = window.location.pathname.replace(/\/+$/, '');
   const hash = window.location.hash;
   if (path === '/admin' || hash === '#admin') return 'admin';
+  if (path === '/about' || hash === '#about') return 'about';
   if (path === '/privacy' || hash === '#privacy') return 'privacy';
   if (path === '/terms' || hash === '#terms') return 'terms';
   if (path === '/pay' || hash === '#pay') return 'pay';
@@ -121,7 +123,7 @@ export default function App() {
     };
   }, []);
 
-  // Keep page title & SEO meta tags aligned with current view and live Admin SEO settings
+  // Keep page title, canonical URL & SEO meta tags aligned with current view and live Admin SEO settings
   useEffect(() => {
     const baseTitle = siteConfig.seoTitle.trim() || 'Exact Pay — Free UPI QR Code & Payment Link Generator';
     const baseDescription =
@@ -129,10 +131,24 @@ export default function App() {
       'Create free, scannable UPI QR codes and shareable payment links in seconds. Works with GPay, PhonePe, Paytm & BHIM — 100% private and browser-based.';
 
     let pageTitle = baseTitle;
-    if (route === 'privacy') {
+    let pageDescription = baseDescription;
+    let canonicalUrl = 'https://exact-pay.vercel.app/';
+
+    if (route === 'about') {
+      pageTitle = 'About Exact Pay — Developed by Dinesh Padoliya';
+      pageDescription =
+        'Learn about Exact Pay, a free serverless UPI QR code and payment link generator designed and developed by Dinesh Padoliya.';
+      canonicalUrl = 'https://exact-pay.vercel.app/about';
+    } else if (route === 'privacy') {
       pageTitle = 'Privacy Policy — Exact Pay';
+      pageDescription =
+        'Privacy Policy for Exact Pay, developed by Dinesh Padoliya. Learn how your browser-based UPI QR inputs and optional UTR records are handled.';
+      canonicalUrl = 'https://exact-pay.vercel.app/privacy';
     } else if (route === 'terms') {
       pageTitle = 'Terms of Service — Exact Pay';
+      pageDescription =
+        'Terms of Service for Exact Pay, a free client-side UPI QR code and payment link generator developed by Dinesh Padoliya.';
+      canonicalUrl = 'https://exact-pay.vercel.app/terms';
     } else if (route === 'admin') {
       pageTitle = 'Admin Console — Exact Pay';
     } else if (route === 'pay') {
@@ -146,11 +162,17 @@ export default function App() {
       if (el) el.setAttribute('content', content);
     };
 
-    setMeta('meta[name="description"]', baseDescription);
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', canonicalUrl);
+    }
+
+    setMeta('meta[name="description"]', pageDescription);
+    setMeta('meta[property="og:url"]', canonicalUrl);
     setMeta('meta[property="og:title"]', pageTitle);
-    setMeta('meta[property="og:description"]', baseDescription);
+    setMeta('meta[property="og:description"]', pageDescription);
     setMeta('meta[name="twitter:title"]', pageTitle);
-    setMeta('meta[name="twitter:description"]', baseDescription);
+    setMeta('meta[name="twitter:description"]', pageDescription);
   }, [route, siteConfig.seoTitle, siteConfig.seoDescription]);
 
   // Load merchant UPI config, live site config, and verify any previously submitted UTR directly with Firestore
@@ -357,6 +379,16 @@ export default function App() {
           </div>
         </div>
       </div>
+    );
+  }
+
+  if (route === 'about') {
+    return (
+      <AboutPage
+        supportEmail={siteConfig.supportEmail}
+        githubUrl={siteConfig.githubUrl}
+        onNavigate={navigateTo}
+      />
     );
   }
 
@@ -721,6 +753,7 @@ export default function App() {
         onOpenPro={() => openPaymentModal('pro')}
         onOpenRestorePro={() => openPaymentModal('status')}
         onOpenAdmin={() => navigateTo('admin')}
+        onOpenAbout={() => navigateTo('about')}
         onOpenPrivacy={() => navigateTo('privacy')}
         onOpenTerms={() => navigateTo('terms')}
       />

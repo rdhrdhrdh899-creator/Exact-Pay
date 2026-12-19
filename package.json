@@ -1,7 +1,10 @@
 {
-  "name": "react-example",
+  "name": "exact-pay",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Free, serverless UPI QR code and payment link generator developed by Dinesh Padoliya.",
+  "homepage": "https://exact-pay.vercel.app/",
+  "author": "Dinesh Padoliya",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",

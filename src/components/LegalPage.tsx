@@ -6,7 +6,7 @@ export type LegalPageType = 'privacy' | 'terms';
 interface LegalPageProps {
   page: LegalPageType;
   supportEmail?: string;
-  onNavigate: (page: 'home' | LegalPageType) => void;
+  onNavigate: (page: 'home' | 'about' | LegalPageType) => void;
 }
 
 const DEFAULT_SUPPORT_EMAIL = 'rdhrdhrdh89.9@gmail.com';
@@ -43,6 +43,16 @@ export default function LegalPage({
             aria-label="Legal navigation"
             className="hidden md:flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/70 dark:border-slate-800"
           >
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('about');
+              }}
+              className="px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+            >
+              About
+            </a>
             <a
               href="/privacy"
               onClick={(e) => {
@@ -91,8 +101,18 @@ export default function LegalPage({
         <div className="md:hidden px-4 pb-3">
           <nav
             aria-label="Legal mobile navigation"
-            className="grid grid-cols-2 gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800"
+            className="grid grid-cols-3 gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl border border-slate-200/70 dark:border-slate-800"
           >
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('about');
+              }}
+              className="py-2 px-2 text-center rounded-lg text-xs font-semibold transition-colors text-slate-600 dark:text-slate-400"
+            >
+              About
+            </a>
             <a
               href="/privacy"
               onClick={(e) => {
@@ -105,7 +125,7 @@ export default function LegalPage({
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              Privacy Policy
+              Privacy
             </a>
             <a
               href="/terms"
@@ -119,7 +139,7 @@ export default function LegalPage({
                   : 'text-slate-600 dark:text-slate-400'
               }`}
             >
-              Terms of Service
+              Terms
             </a>
           </nav>
         </div>
@@ -149,8 +169,8 @@ export default function LegalPage({
 
             <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
               {isPrivacy
-                ? `This Privacy Policy explains how Exact Pay (${SITE_URL}) handles payment form inputs, optional manual payment verification records, browser storage, and administrator authentication.`
-                : `These Terms of Service govern your use of Exact Pay (${SITE_URL}), a free client-side UPI QR code and payment link utility.`}
+                ? `This Privacy Policy explains how Exact Pay (${SITE_URL}), developed and maintained by Dinesh Padoliya, handles payment form inputs, optional manual payment verification records, browser storage, and administrator authentication.`
+                : `These Terms of Service govern your use of Exact Pay (${SITE_URL}), a free client-side UPI QR code and payment link utility developed and maintained by Dinesh Padoliya.`}
             </p>
           </div>
 
@@ -288,6 +308,17 @@ export default function LegalPage({
               </span>
             </div>
             <div className="flex items-center gap-4">
+              <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('about');
+                }}
+                className="hover:text-emerald-600 dark:hover:text-emerald-400 font-medium"
+              >
+                About
+              </a>
+              <span aria-hidden="true">·</span>
               <a
                 href="/privacy"
                 onClick={(e) => {

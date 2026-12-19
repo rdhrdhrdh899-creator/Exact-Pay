@@ -1,0 +1,12 @@
+/* TEAM */
+Developer & Creator: Dinesh Padoliya
+Site: https://exact-pay.vercel.app/
+About: https://exact-pay.vercel.app/about
+GitHub: https://github.com/rdhrdhrdh899-creator
+Contact: rdhrdhrdh89.9@gmail.com
+Location: India
+
+/* SITE */
+Name: Exact Pay
+Description: Free, serverless UPI QR code and payment link generator for India.
+Standards: HTML5, CSS3, TypeScript, React, PWA, Schema.org

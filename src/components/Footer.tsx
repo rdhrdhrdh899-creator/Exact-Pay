@@ -7,6 +7,7 @@ interface FooterProps {
   onOpenPro: () => void;
   onOpenRestorePro: () => void;
   onOpenAdmin: () => void;
+  onOpenAbout: () => void;
   onOpenPrivacy: () => void;
   onOpenTerms: () => void;
 }
@@ -16,6 +17,7 @@ export default function Footer({
   onOpenPro,
   onOpenRestorePro,
   onOpenAdmin,
+  onOpenAbout,
   onOpenPrivacy,
   onOpenTerms,
 }: FooterProps) {
@@ -174,6 +176,17 @@ export default function Footer({
             <span className="hidden sm:inline text-slate-700">|</span>
             <div className="flex items-center gap-3 text-slate-400">
               <a
+                href="/about"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onOpenAbout();
+                }}
+                className="hover:text-emerald-400 transition-colors"
+              >
+                About
+              </a>
+              <span className="text-slate-700">·</span>
+              <a
                 href="/privacy"
                 onClick={(e) => {
                   e.preventDefault();
@@ -204,9 +217,16 @@ export default function Footer({
 
           {/* Developer Credit & India Badge */}
           <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1.5 text-slate-400">
-            <span>
+            <a
+              href="/about"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenAbout();
+              }}
+              className="hover:text-emerald-400 transition-colors"
+            >
               Developed by <strong className="font-semibold text-white">Dinesh Padoliya</strong>
-            </span>
+            </a>
             {siteConfig.footerBadgeText.trim() && (
               <>
                 <span className="text-slate-700" aria-hidden="true">·</span>
