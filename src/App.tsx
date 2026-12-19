@@ -123,10 +123,10 @@ export default function App() {
 
   // Keep page title & SEO meta tags aligned with current view and live Admin SEO settings
   useEffect(() => {
-    const baseTitle = siteConfig.seoTitle.trim() || 'Exact Pay';
+    const baseTitle = siteConfig.seoTitle.trim() || 'Exact Pay — Free UPI QR Code & Payment Link Generator';
     const baseDescription =
       siteConfig.seoDescription.trim() ||
-      'Free UPI QR code & payment link generator. Create scannable UPI QR codes and shareable payment links instantly.';
+      'Create free, scannable UPI QR codes and shareable payment links in seconds. Works with GPay, PhonePe, Paytm & BHIM — 100% private and browser-based.';
 
     let pageTitle = baseTitle;
     if (route === 'privacy') {

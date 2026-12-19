@@ -69,9 +69,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   maintenanceTitle: 'Scheduled Maintenance in Progress',
   maintenanceMessage:
     'We are upgrading Exact Pay right now to serve you better. Please check back in a few minutes.',
-  seoTitle: 'Exact Pay',
+  seoTitle: 'Exact Pay — Free UPI QR Code & Payment Link Generator',
   seoDescription:
-    'Free UPI QR code & payment link generator. Create scannable UPI QR codes and shareable payment links instantly.',
+    'Create free, scannable UPI QR codes and shareable payment links in seconds. Works with GPay, PhonePe, Paytm & BHIM — 100% private and browser-based.',
 };
 
 // Regex patterns synchronized verbatim with firebase-blueprint.json & firestore.rules

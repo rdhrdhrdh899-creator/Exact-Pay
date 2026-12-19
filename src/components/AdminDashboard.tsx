@@ -1735,6 +1735,10 @@ export default function AdminDashboard({
                   />
                 </div>
               </div>
+
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                <strong>Note:</strong> Ye changes live browser tab aur JS-enabled crawlers me turant dikhte hain. Google Search result turant badalne ke liye <strong>Google Search Console → URL Inspection → Request Indexing</strong> karein (Google cache refresh hone me kuch din lag sakte hain).
+              </div>
             </div>
 
             <div className="lg:col-span-2 flex justify-end">
