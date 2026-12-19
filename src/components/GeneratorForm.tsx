@@ -8,6 +8,7 @@ interface GeneratorFormProps {
   formData: PaymentData;
   setFormData: React.Dispatch<React.SetStateAction<PaymentData>>;
   errors: Record<string, string>;
+  bankTabEnabled?: boolean;
 }
 
 export default function GeneratorForm({
@@ -15,7 +16,8 @@ export default function GeneratorForm({
   setActiveTab,
   formData,
   setFormData,
-  errors
+  errors,
+  bankTabEnabled = true,
 }: GeneratorFormProps) {
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -67,18 +69,20 @@ export default function GeneratorForm({
           <CreditCard className={`w-4 h-4 ${activeTab === 'upi' ? 'text-emerald-500' : ''}`} />
           <span>UPI ID</span>
         </button>
-        <button
-          id="tab-bank"
-          onClick={() => handleTabChange('bank')}
-          className={`flex-1 flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
-            activeTab === 'bank'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
-          }`}
-        >
-          <Landmark className={`w-4 h-4 ${activeTab === 'bank' ? 'text-emerald-500' : ''}`} />
-          <span>Bank Account</span>
-        </button>
+        {bankTabEnabled && (
+          <button
+            id="tab-bank"
+            onClick={() => handleTabChange('bank')}
+            className={`flex-1 flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-sm font-semibold transition-all duration-300 cursor-pointer ${
+              activeTab === 'bank'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
+            }`}
+          >
+            <Landmark className={`w-4 h-4 ${activeTab === 'bank' ? 'text-emerald-500' : ''}`} />
+            <span>Bank Account</span>
+          </button>
+        )}
       </div>
 
       {/* Input Fields */}

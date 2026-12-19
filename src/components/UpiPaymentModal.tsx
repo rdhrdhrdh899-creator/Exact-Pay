@@ -20,7 +20,7 @@ import {
   RefreshCw,
   Download,
 } from 'lucide-react';
-import { MerchantConfig, UtrStatusRecord } from '../types';
+import { MerchantConfig, SiteConfig, UtrStatusRecord } from '../types';
 import {
   buildMerchantUpiUri,
   checkUtrStatus,
@@ -38,6 +38,7 @@ interface UpiPaymentModalProps {
   initialTab: ModalTab;
   isPro: boolean;
   merchantConfig: MerchantConfig;
+  siteConfig: SiteConfig;
   trackedUtr: string;
   onClose: () => void;
   onUtrTracked: (utr: string) => void;
@@ -49,6 +50,7 @@ export default function UpiPaymentModal({
   initialTab,
   isPro,
   merchantConfig,
+  siteConfig,
   trackedUtr,
   onClose,
   onUtrTracked,
@@ -103,7 +105,9 @@ export default function UpiPaymentModal({
   }, [isOpen, submitting, onClose]);
 
   const activeAmount = merchantConfig.proPriceInr;
-  const upiNote = 'Exact Pay Pro Unlock';
+  const upiNote = siteConfig.proPaymentNote.trim() || 'Exact Pay Pro Unlock';
+  const proQrThemeId = siteConfig.proQrThemeId || 'emerald';
+  const showStrikePrice = siteConfig.originalProPriceInr > activeAmount;
   const upiUri =
     activeAmount >= 1
       ? buildMerchantUpiUri(merchantConfig, activeAmount, upiNote)
@@ -182,7 +186,7 @@ export default function UpiPaymentModal({
           amount: activeAmount > 0 ? activeAmount.toFixed(2) : '',
           note: upiNote,
         },
-        'emerald'
+        proQrThemeId
       );
     } catch (err) {
       console.error('Branded QR download failed', err);
@@ -339,9 +343,19 @@ export default function UpiPaymentModal({
                 >
                   Exact Pay Pro
                 </h2>
-                <span className="px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold">
-                  ₹{merchantConfig.proPriceInr} One-Time UPI
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-extrabold">
+                  {showStrikePrice && (
+                    <span className="line-through opacity-65 font-semibold">
+                      ₹{siteConfig.originalProPriceInr}
+                    </span>
+                  )}
+                  <span>₹{merchantConfig.proPriceInr} One-Time UPI</span>
                 </span>
+                {siteConfig.discountBadgeText.trim() && (
+                  <span className="px-2 py-0.5 rounded-lg bg-emerald-500 text-white text-[10px] font-extrabold uppercase tracking-wide">
+                    {siteConfig.discountBadgeText.trim()}
+                  </span>
+                )}
               </div>
               <div className="mt-2.5 flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3 sm:gap-2">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 px-2.5 py-1 sm:py-1.5 rounded-xl border border-slate-100 dark:border-slate-800">
@@ -623,9 +637,11 @@ export default function UpiPaymentModal({
                   )}
                 </div>
 
-                <p className="text-[10.5px] leading-snug text-slate-500 dark:text-slate-400">
-                  Agar app security error dikhaye, toh upar se <strong>UPI ID copy</strong> karke ya <strong>Save QR</strong> karke gallery se scan karein.
-                </p>
+                {siteConfig.proInstructions.trim() && (
+                  <p className="text-[10.5px] leading-snug text-slate-500 dark:text-slate-400">
+                    {siteConfig.proInstructions}
+                  </p>
+                )}
               </div>
             </div>
 

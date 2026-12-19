@@ -1,7 +1,7 @@
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
 import { QRCodeToDataURLOptions } from 'qrcode';
 import QRCode from 'qrcode';
-import { PaymentData, TabType } from '../types';
+import { MerchantConfig, PaymentData, SiteConfig, TabType } from '../types';
 import { generateUpiUrl, generateShareablePayUrl, qrThemes, downloadStyledQR } from '../utils';
 import { Copy, Check, Download, Share2, Palette, Landmark, ShieldCheck, Crown, Lock, ImagePlus, Trash2, Printer } from 'lucide-react';
 
@@ -10,6 +10,8 @@ interface QRResultProps {
   formData: PaymentData;
   isValid: boolean;
   isPro: boolean;
+  merchantConfig: MerchantConfig;
+  siteConfig: SiteConfig;
   onOpenProCheckout: () => void;
   onOpenRestorePro: () => void;
 }
@@ -17,8 +19,17 @@ interface QRResultProps {
 const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const MAX_LOGO_BYTES = 2 * 1024 * 1024; // 2MB
 
-export default function QRResult({ activeTab, formData, isValid, isPro, onOpenProCheckout, onOpenRestorePro }: QRResultProps) {
-  const [selectedThemeId, setSelectedThemeId] = useState('emerald');
+export default function QRResult({
+  activeTab,
+  formData,
+  isValid,
+  isPro,
+  merchantConfig,
+  siteConfig,
+  onOpenProCheckout,
+  onOpenRestorePro,
+}: QRResultProps) {
+  const [selectedThemeId, setSelectedThemeId] = useState(siteConfig.defaultQrThemeId || 'emerald');
   const [qrBase64, setQrBase64] = useState<string>('');
   const [copied, setCopied] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
@@ -27,6 +38,22 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
   const [customLogoDataUrl, setCustomLogoDataUrl] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Sync default theme and ensure non-Pro users never remain on a newly locked theme
+  useEffect(() => {
+    const preferred = siteConfig.defaultQrThemeId || 'emerald';
+    const isPreferredLocked = !isPro && siteConfig.proLockedThemeIds.includes(preferred);
+    if (!isPreferredLocked) {
+      setSelectedThemeId(preferred);
+      return;
+    }
+    const firstUnlocked = qrThemes.find(
+      (t) => !siteConfig.proLockedThemeIds.includes(t.id)
+    );
+    if (firstUnlocked) {
+      setSelectedThemeId(firstUnlocked.id);
+    }
+  }, [siteConfig.defaultQrThemeId, siteConfig.proLockedThemeIds, isPro]);
 
   const upiUrl = generateUpiUrl(activeTab, formData);
   const shareablePayUrl = generateShareablePayUrl(activeTab, formData, selectedThemeId);
@@ -308,7 +335,7 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
           <div className="flex flex-wrap gap-3">
             {qrThemes.map((theme) => {
               const isSelected = selectedThemeId === theme.id;
-              const isLocked = Boolean(theme.isPro && !isPro);
+              const isLocked = Boolean(siteConfig.proLockedThemeIds.includes(theme.id) && !isPro);
               return (
                 <button
                   key={theme.id}
@@ -409,8 +436,13 @@ export default function QRResult({ activeTab, formData, isValid, isPro, onOpenPr
                       </p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold flex-shrink-0 group-hover:scale-105 transition-transform">
-                    Go Pro →
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-extrabold flex-shrink-0 group-hover:scale-105 transition-transform inline-flex items-center gap-1">
+                    {siteConfig.originalProPriceInr > merchantConfig.proPriceInr && (
+                      <span className="line-through opacity-75 font-semibold">
+                        ₹{siteConfig.originalProPriceInr}
+                      </span>
+                    )}
+                    <span>₹{merchantConfig.proPriceInr} Pro →</span>
                   </span>
                 </button>
                 <div className="text-center">

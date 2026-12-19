@@ -1,6 +1,8 @@
 import { Shield, Sparkles, Github, Crown, Lock, RotateCcw } from 'lucide-react';
+import { SiteConfig } from '../types';
 
 interface FooterProps {
+  siteConfig: SiteConfig;
   onOpenPro: () => void;
   onOpenRestorePro: () => void;
   onOpenAdmin: () => void;
@@ -9,6 +11,7 @@ interface FooterProps {
 }
 
 export default function Footer({
+  siteConfig,
   onOpenPro,
   onOpenRestorePro,
   onOpenAdmin,
@@ -77,7 +80,7 @@ export default function Footer({
             </div>
             
             <p className="text-sm text-slate-400 leading-relaxed mb-6 max-w-xl">
-              Free, fast, and secure client-side UPI QR code and payment link generator. Powering merchants, creators, and freelancers with custom offline-first pay templates.
+              {siteConfig.footerDescription}
             </p>
 
             {/* Go Pro, Restore Pro & GitHub */}
@@ -89,6 +92,11 @@ export default function Footer({
               >
                 <Crown className="w-3.5 h-3.5" />
                 <span>Unlock Pro</span>
+                {siteConfig.discountBadgeText.trim() && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px] font-extrabold">
+                    {siteConfig.discountBadgeText.trim()}
+                  </span>
+                )}
               </button>
               <button
                 type="button"
@@ -98,15 +106,17 @@ export default function Footer({
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Restore Pro (UTR)</span>
               </button>
-              <a
-                href="https://github.com/rdhrdhrdh899-creator"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400"
-                aria-label="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
+              {siteConfig.githubUrl.trim() && (
+                <a
+                  href={siteConfig.githubUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-emerald-500 hover:text-white flex items-center justify-center transition-all duration-300 border border-slate-800 text-slate-400"
+                  aria-label="GitHub"
+                >
+                  <Github className="w-4 h-4" />
+                </a>
+              )}
             </div>
           </div>
 
@@ -158,7 +168,7 @@ export default function Footer({
           
           {/* Copyright Info */}
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
-            <p>&copy; {currentYear} Exact Pay. All rights reserved.</p>
+            <p>&copy; {currentYear} {siteConfig.copyrightBrand}. All rights reserved.</p>
             <span className="hidden sm:inline text-slate-700">|</span>
             <div className="flex items-center gap-3 text-slate-400">
               <a
@@ -191,10 +201,12 @@ export default function Footer({
           </div>
 
           {/* Made for India */}
-          <div className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            <span className="text-slate-400">Built for India UPI Payments</span>
-          </div>
+          {siteConfig.footerBadgeText.trim() && (
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="text-slate-400">{siteConfig.footerBadgeText}</span>
+            </div>
+          )}
 
         </div>
 

@@ -35,6 +35,21 @@ service cloud.firestore {
       return code is string && code.size() >= 9 && code.size() <= 13 && code.matches('^EP-[A-Z0-9]{6,10}$');
     }
 
+    function isValidThemeId(themeId) {
+      return themeId is string && themeId in [
+        'emerald',
+        'blue',
+        'rose',
+        'amber',
+        'dark',
+        'minimal',
+        'gold-luxe',
+        'midnight-royal',
+        'emerald-carbon',
+        'crimson-velvet'
+      ];
+    }
+
     function isAdmin() {
       return isSignedIn() && (
         (request.auth.token.email == 'rdhrdhrdh89.9@gmail.com' && request.auth.token.email_verified == true) ||
@@ -52,13 +67,71 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'bannerEnabled', 'bannerText', 'bannerTone', 'bannerCtaText', 'bannerCtaAction', 'bannerCtaUrl',
+          'originalProPriceInr', 'discountBadgeText',
+          'proQrThemeId', 'proPaymentNote', 'proInstructions',
+          'footerDescription', 'githubUrl', 'supportEmail', 'copyrightBrand', 'footerBadgeText',
+          'bankTabEnabled', 'defaultQrThemeId', 'proLockedThemeIds',
+          'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bannerEnabled', 'bannerText', 'bannerTone', 'bannerCtaText', 'bannerCtaAction', 'bannerCtaUrl',
+          'originalProPriceInr', 'discountBadgeText',
+          'proQrThemeId', 'proPaymentNote', 'proInstructions',
+          'footerDescription', 'githubUrl', 'supportEmail', 'copyrightBrand', 'footerBadgeText',
+          'bankTabEnabled', 'defaultQrThemeId', 'proLockedThemeIds',
+          'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+          'updatedAt'
+        ])
+        && data.bannerEnabled is bool
+        && data.bannerText is string && data.bannerText.size() <= 160
+        && data.bannerTone is string && data.bannerTone in ['emerald', 'amber', 'rose', 'slate']
+        && data.bannerCtaText is string && data.bannerCtaText.size() <= 40
+        && data.bannerCtaAction is string && data.bannerCtaAction in ['none', 'pro', 'generator', 'url']
+        && data.bannerCtaUrl is string && data.bannerCtaUrl.size() <= 200
+        && data.originalProPriceInr is number && data.originalProPriceInr >= 0 && data.originalProPriceInr <= 50000
+        && data.discountBadgeText is string && data.discountBadgeText.size() <= 40
+        && isValidThemeId(data.proQrThemeId)
+        && data.proPaymentNote is string && data.proPaymentNote.size() >= 2 && data.proPaymentNote.size() <= 60
+        && data.proInstructions is string && data.proInstructions.size() <= 200
+        && data.footerDescription is string && data.footerDescription.size() >= 10 && data.footerDescription.size() <= 300
+        && data.githubUrl is string && data.githubUrl.size() <= 200
+        && data.supportEmail is string && data.supportEmail.size() >= 5 && data.supportEmail.size() <= 100
+        && data.copyrightBrand is string && data.copyrightBrand.size() >= 2 && data.copyrightBrand.size() <= 60
+        && data.footerBadgeText is string && data.footerBadgeText.size() <= 60
+        && data.bankTabEnabled is bool
+        && isValidThemeId(data.defaultQrThemeId)
+        && data.proLockedThemeIds is list
+        && data.proLockedThemeIds.size() <= 10
+        && (data.proLockedThemeIds.size() == 0 || data.proLockedThemeIds[0] is string)
+        && data.proLockedThemeIds.hasOnly([
+          'emerald',
+          'blue',
+          'rose',
+          'amber',
+          'dark',
+          'minimal',
+          'gold-luxe',
+          'midnight-royal',
+          'emerald-carbon',
+          'crimson-velvet'
+        ])
+        && data.maintenanceMode is bool
+        && data.maintenanceTitle is string && data.maintenanceTitle.size() <= 100
+        && data.maintenanceMessage is string && data.maintenanceMessage.size() <= 300
+        && data.updatedAt is timestamp;
+    }
+
     function isValidUtrStatus(data, utr) {
       return data.keys().hasAll(['utr', 'requestCode', 'purpose', 'amount', 'status', 'rejectionReason', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['utr', 'requestCode', 'purpose', 'amount', 'status', 'rejectionReason', 'createdAt', 'updatedAt'])
         && isValidUtr(data.utr) && data.utr == utr
         && isValidRequestCode(data.requestCode)
         && data.purpose is string && (data.purpose == 'pro' || data.purpose == 'support')
-        && data.amount is number && data.amount >= 1 && data.amount <= 50000
+        && data.amount is number && data.amount >= 0 && data.amount <= 50000
         && (data.purpose != 'support' || data.amount >= 10)
         && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
         && data.rejectionReason is string && data.rejectionReason.size() <= 200
@@ -73,19 +146,20 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'utr', 'requestCode', 'payerName', 'contact', 'purpose', 'amount',
-          'upiIdPaidTo', 'status', 'rejectionReason', 'reviewedBy', 'createdAt', 'updatedAt'
+          'upiIdPaidTo', 'status', 'rejectionReason', 'reviewedBy', 'adminNote', 'createdAt', 'updatedAt'
         ])
         && isValidUtr(data.utr) && data.utr == utr
         && isValidRequestCode(data.requestCode)
         && data.payerName is string && data.payerName.size() >= 2 && data.payerName.size() <= 80
         && data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 100
         && data.purpose is string && (data.purpose == 'pro' || data.purpose == 'support')
-        && data.amount is number && data.amount >= 1 && data.amount <= 50000
+        && data.amount is number && data.amount >= 0 && data.amount <= 50000
         && (data.purpose != 'support' || data.amount >= 10)
         && isValidUpiId(data.upiIdPaidTo)
         && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
         && data.rejectionReason is string && data.rejectionReason.size() <= 200
         && data.reviewedBy is string && data.reviewedBy.size() <= 100
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 300))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -98,19 +172,42 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    // --- Collection 1: Public Merchant Config (/config/merchant) ---
+    // --- Collection 1: Public Merchant & Site Config (/config/merchant, /config/site) ---
     match /config/{configId} {
-      allow get: if configId == 'merchant';
+      allow get: if configId == 'merchant' || configId == 'site';
       allow list: if false;
-      allow create: if configId == 'merchant'
-        && isValidMerchantConfig(incoming())
-        && incoming().updatedAt == request.time
-        && isAdmin();
-      allow update: if configId == 'merchant'
-        && isValidMerchantConfig(incoming())
-        && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['upiId', 'payeeName', 'proPriceInr', 'updatedAt'])
-        && isAdmin();
+      allow create: if (
+          configId == 'merchant'
+          && isValidMerchantConfig(incoming())
+          && incoming().updatedAt == request.time
+          && isAdmin()
+        ) || (
+          configId == 'site'
+          && isValidSiteConfig(incoming())
+          && incoming().updatedAt == request.time
+          && isAdmin()
+        );
+      allow update: if (
+          configId == 'merchant'
+          && isValidMerchantConfig(incoming())
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['upiId', 'payeeName', 'proPriceInr', 'updatedAt'])
+          && isAdmin()
+        ) || (
+          configId == 'site'
+          && isValidSiteConfig(incoming())
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'bannerEnabled', 'bannerText', 'bannerTone', 'bannerCtaText', 'bannerCtaAction', 'bannerCtaUrl',
+            'originalProPriceInr', 'discountBadgeText',
+            'proQrThemeId', 'proPaymentNote', 'proInstructions',
+            'footerDescription', 'githubUrl', 'supportEmail', 'copyrightBrand', 'footerBadgeText',
+            'bankTabEnabled', 'defaultQrThemeId', 'proLockedThemeIds',
+            'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+            'updatedAt'
+          ])
+          && isAdmin()
+        );
       allow delete: if false;
     }
 
@@ -120,11 +217,15 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isValidUtr(utr)
         && isValidUtrStatus(incoming(), utr)
-        && incoming().status == 'pending'
         && incoming().rejectionReason == ''
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
-        && existsAfter(/databases/$(database)/documents/payment_requests/$(utr));
+        && existsAfter(/databases/$(database)/documents/payment_requests/$(utr))
+        && (
+          (incoming().status == 'pending' && incoming().amount >= 1) ||
+          (isAdmin() && incoming().status == 'approved' && incoming().purpose == 'pro'
+            && getAfter(/databases/$(database)/documents/payment_requests/$(utr)).data.status == 'approved')
+        );
       allow update: if isValidUtr(utr)
         && isValidUtrStatus(incoming(), utr)
         && incoming().utr == existing().utr
@@ -136,7 +237,9 @@ service cloud.firestore {
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'updatedAt'])
         && isAdmin()
         && getAfter(/databases/$(database)/documents/payment_requests/$(utr)).data.status == incoming().status;
-      allow delete: if false;
+      allow delete: if isValidUtr(utr)
+        && isAdmin()
+        && !existsAfter(/databases/$(database)/documents/payment_requests/$(utr));
     }
 
     // --- Collection 3: Admin-Only Payment Requests with Payer PII (/payment_requests/{utr}) ---
@@ -145,16 +248,18 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isValidUtr(utr)
         && isValidPaymentRequest(incoming(), utr)
-        && incoming().status == 'pending'
         && incoming().rejectionReason == ''
-        && incoming().reviewedBy == ''
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && existsAfter(/databases/$(database)/documents/utr_status/$(utr))
         && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.amount == incoming().amount
         && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.purpose == incoming().purpose
         && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.requestCode == incoming().requestCode
-        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.status == 'pending';
+        && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.status == incoming().status
+        && (
+          (incoming().status == 'pending' && incoming().amount >= 1 && incoming().reviewedBy == '' && (!('adminNote' in incoming()) || incoming().adminNote == '')) ||
+          (isAdmin() && incoming().status == 'approved' && incoming().purpose == 'pro')
+        );
       allow update: if isValidUtr(utr)
         && isValidPaymentRequest(incoming(), utr)
         && incoming().utr == existing().utr
@@ -166,10 +271,12 @@ service cloud.firestore {
         && incoming().upiIdPaidTo == existing().upiIdPaidTo
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedBy', 'updatedAt'])
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedBy', 'adminNote', 'updatedAt'])
         && isAdmin()
         && getAfter(/databases/$(database)/documents/utr_status/$(utr)).data.status == incoming().status;
-      allow delete: if false;
+      allow delete: if isValidUtr(utr)
+        && isAdmin()
+        && !existsAfter(/databases/$(database)/documents/utr_status/$(utr));
     }
 
     // --- Collection 4: Admin Roster (/admins/{uid}) ---

@@ -30,6 +30,174 @@
       },
       "required": ["upiId", "payeeName", "proPriceInr", "updatedAt"]
     },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public site-wide branding, announcement banner, pricing display, feature toggles, and maintenance settings controlled from the Admin Dashboard.",
+      "type": "object",
+      "properties": {
+        "bannerEnabled": {
+          "type": "boolean",
+          "description": "Whether the top announcement/offer banner is visible"
+        },
+        "bannerText": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Announcement banner message text"
+        },
+        "bannerTone": {
+          "type": "string",
+          "enum": ["emerald", "amber", "rose", "slate"],
+          "description": "Visual color theme of the announcement banner"
+        },
+        "bannerCtaText": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional CTA button label inside the announcement banner"
+        },
+        "bannerCtaAction": {
+          "type": "string",
+          "enum": ["none", "pro", "generator", "url"],
+          "description": "Action when clicking the banner CTA"
+        },
+        "bannerCtaUrl": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "External URL when bannerCtaAction is url"
+        },
+        "originalProPriceInr": {
+          "type": "number",
+          "description": "Optional strike-through original Pro price in INR (0 disables)"
+        },
+        "discountBadgeText": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional promotional discount badge label (e.g. 75% OFF)"
+        },
+        "proQrThemeId": {
+          "type": "string",
+          "enum": [
+            "emerald",
+            "blue",
+            "rose",
+            "amber",
+            "dark",
+            "minimal",
+            "gold-luxe",
+            "midnight-royal",
+            "emerald-carbon",
+            "crimson-velvet"
+          ],
+          "description": "QR theme used for the Pro checkout QR and branded Save QR download"
+        },
+        "proPaymentNote": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Transaction note embedded inside the Pro UPI URI and QR"
+        },
+        "proInstructions": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Helper instructions displayed below the Pro payment QR"
+        },
+        "footerDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "description": "Short brand summary shown in the website footer"
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Social or GitHub URL shown in footer (empty hides link)"
+        },
+        "supportEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 100,
+          "description": "Support & legal contact email displayed on Privacy/Terms and maintenance screens"
+        },
+        "copyrightBrand": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Brand name shown in the footer copyright line"
+        },
+        "footerBadgeText": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Right-side footer badge text"
+        },
+        "bankTabEnabled": {
+          "type": "boolean",
+          "description": "Toggle visibility of the Bank Account QR generator tab"
+        },
+        "defaultQrThemeId": {
+          "type": "string",
+          "enum": [
+            "emerald",
+            "blue",
+            "rose",
+            "amber",
+            "dark",
+            "minimal",
+            "gold-luxe",
+            "midnight-royal",
+            "emerald-carbon",
+            "crimson-velvet"
+          ],
+          "description": "Default QR theme selected when opening the generator"
+        },
+        "proLockedThemeIds": {
+          "type": "array",
+          "description": "List of QR theme IDs locked behind Exact Pay Pro (max 10 items)"
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "Emergency switch that puts public pages in maintenance mode while keeping /admin accessible"
+        },
+        "maintenanceTitle": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Heading displayed on the maintenance screen"
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Explanation message displayed on the maintenance screen"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last site configuration update"
+        }
+      },
+      "required": [
+        "bannerEnabled",
+        "bannerText",
+        "bannerTone",
+        "bannerCtaText",
+        "bannerCtaAction",
+        "bannerCtaUrl",
+        "originalProPriceInr",
+        "discountBadgeText",
+        "proQrThemeId",
+        "proPaymentNote",
+        "proInstructions",
+        "footerDescription",
+        "githubUrl",
+        "supportEmail",
+        "copyrightBrand",
+        "footerBadgeText",
+        "bankTabEnabled",
+        "defaultQrThemeId",
+        "proLockedThemeIds",
+        "maintenanceMode",
+        "maintenanceTitle",
+        "maintenanceMessage",
+        "updatedAt"
+      ]
+    },
     "UtrStatus": {
       "title": "UtrStatus",
       "description": "Public, PII-free verification status record keyed by the 12-digit UPI UTR number.",
@@ -56,7 +224,7 @@
         },
         "amount": {
           "type": "number",
-          "description": "Amount paid in INR"
+          "description": "Amount paid in INR (0 allowed for admin-issued manual Pro pass)"
         },
         "status": {
           "type": "string",
@@ -143,6 +311,11 @@
           "maxLength": 100,
           "description": "Admin email who approved or rejected the request"
         },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional private admin note visible only in Admin Dashboard"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -199,13 +372,17 @@
       "schema": { "$ref": "#/entities/MerchantConfig" },
       "description": "Public merchant UPI configuration readable by everyone and editable only by admin."
     },
+    "/config/site": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public site-wide CMS, banner, discount display, theme access, and maintenance configuration readable by everyone and editable only by admin."
+    },
     "/utr_status/{utr}": {
       "schema": { "$ref": "#/entities/UtrStatus" },
       "description": "PII-free payment status records keyed by 12-digit UTR for duplicate prevention and live Pro unlock."
     },
     "/payment_requests/{utr}": {
       "schema": { "$ref": "#/entities/PaymentRequest" },
-      "description": "Admin-only full payment request records with payer name and contact details."
+      "description": "Admin-only full payment request records with payer name, contact details, and private admin notes."
     },
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },

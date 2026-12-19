@@ -42,6 +42,41 @@ export interface MerchantConfig {
   updatedAt?: unknown;
 }
 
+export type BannerTone = 'emerald' | 'amber' | 'rose' | 'slate';
+export type BannerCtaAction = 'none' | 'pro' | 'generator' | 'url';
+
+export interface SiteConfig {
+  // 1. Top Offer / Notice Banner
+  bannerEnabled: boolean;
+  bannerText: string;
+  bannerTone: BannerTone;
+  bannerCtaText: string;
+  bannerCtaAction: BannerCtaAction;
+  bannerCtaUrl: string;
+  // 2. Discount & Strike-Through Price
+  originalProPriceInr: number;
+  discountBadgeText: string;
+  // 4. Pro Payment Card Settings
+  proQrThemeId: string;
+  proPaymentNote: string;
+  proInstructions: string;
+  // 6. Footer, Social Link & Support Contact
+  footerDescription: string;
+  githubUrl: string;
+  supportEmail: string;
+  copyrightBrand: string;
+  footerBadgeText: string;
+  // 8. Tab & Theme Access Control
+  bankTabEnabled: boolean;
+  defaultQrThemeId: string;
+  proLockedThemeIds: string[];
+  // 12. Site Maintenance Mode
+  maintenanceMode: boolean;
+  maintenanceTitle: string;
+  maintenanceMessage: string;
+  updatedAt?: unknown;
+}
+
 export interface UtrStatusRecord {
   utr: string;
   requestCode: string;
@@ -58,4 +93,5 @@ export interface PaymentRequestRecord extends UtrStatusRecord {
   contact: string;
   upiIdPaidTo: string;
   reviewedBy: string;
+  adminNote?: string;
 }

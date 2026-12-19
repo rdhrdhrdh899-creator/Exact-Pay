@@ -5,14 +5,20 @@ export type LegalPageType = 'privacy' | 'terms';
 
 interface LegalPageProps {
   page: LegalPageType;
+  supportEmail?: string;
   onNavigate: (page: 'home' | LegalPageType) => void;
 }
 
-const SUPPORT_EMAIL = 'rdhrdhrdh89.9@gmail.com';
+const DEFAULT_activeSupportEmail = 'rdhrdhrdh89.9@gmail.com';
 const SITE_URL = 'https://exact-pay.vercel.app';
 
-export default function LegalPage({ page, onNavigate }: LegalPageProps) {
+export default function LegalPage({
+  page,
+  supportEmail = DEFAULT_SUPPORT_EMAIL,
+  onNavigate,
+}: LegalPageProps) {
   const isPrivacy = page === 'privacy';
+  const activeSupportEmail = supportEmail.trim() || DEFAULT_SUPPORT_EMAIL;
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 flex flex-col">

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { TabType, PaymentData, MerchantConfig, UtrStatusRecord } from './types';
+import { TabType, PaymentData, MerchantConfig, SiteConfig, UtrStatusRecord } from './types';
 import ThemeToggle from './components/ThemeToggle';
 import Marquee from './components/Marquee';
 import GeneratorForm from './components/GeneratorForm';
@@ -14,16 +14,22 @@ import LegalPage from './components/LegalPage';
 import PayPage from './components/PayPage';
 import {
   DEFAULT_MERCHANT_CONFIG,
+  DEFAULT_SITE_CONFIG,
   UTR_REGEX,
   checkUtrStatus,
   fetchMerchantConfig,
+  fetchSiteConfig,
 } from './services/paymentService';
-import { 
-  ShieldCheck, 
-  Menu, 
+import {
+  ShieldCheck,
+  Menu,
   X,
   Crown,
-  RotateCcw
+  RotateCcw,
+  Wrench,
+  Mail,
+  Lock,
+  ExternalLink,
 } from 'lucide-react';
 
 const LAST_UTR_STORAGE_KEY = 'exactpay_last_utr';
@@ -57,8 +63,10 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
-  // Merchant UPI Config & Firestore-Verified Pro State
+  // Merchant UPI Config, Live Site Config & Firestore-Verified Pro State
   const [merchantConfig, setMerchantConfig] = useState<MerchantConfig>(DEFAULT_MERCHANT_CONFIG);
+  const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [isPro, setIsPro] = useState(false);
   const [trackedUtr, setTrackedUtr] = useState<string>(() => {
     try {
@@ -126,12 +134,18 @@ export default function App() {
     }
   }, [route]);
 
-  // Load merchant UPI config (default hellodinesh@nyes) and verify any previously submitted UTR directly with Firestore
+  // Load merchant UPI config, live site config, and verify any previously submitted UTR directly with Firestore
   useEffect(() => {
     fetchMerchantConfig()
       .then((cfg) => setMerchantConfig(cfg))
       .catch(() => {
-        // Fallback to DEFAULT_MERCHANT_CONFIG (hellodinesh@nyes)
+        // Fallback to DEFAULT_MERCHANT_CONFIG
+      });
+
+    fetchSiteConfig()
+      .then((cfg) => setSiteConfig(cfg))
+      .catch(() => {
+        // Fallback to DEFAULT_SITE_CONFIG
       });
 
     if (trackedUtr && UTR_REGEX.test(trackedUtr)) {
@@ -146,6 +160,13 @@ export default function App() {
         });
     }
   }, [trackedUtr]);
+
+  // If Admin turns off Bank Account tab, force active tab back to UPI
+  useEffect(() => {
+    if (!siteConfig.bankTabEnabled && activeTab === 'bank') {
+      setActiveTab('upi');
+    }
+  }, [siteConfig.bankTabEnabled, activeTab]);
 
   // Typing effect phrases
   const phrases = [
@@ -269,19 +290,77 @@ export default function App() {
     return (
       <AdminDashboard
         merchantConfig={merchantConfig}
+        siteConfig={siteConfig}
         onMerchantConfigUpdated={setMerchantConfig}
+        onSiteConfigUpdated={setSiteConfig}
         onExitAdmin={() => navigateTo('home')}
       />
     );
   }
 
+  // Emergency Maintenance Screen (Admin Console above always stays accessible)
+  if (siteConfig.maintenanceMode) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl p-7 sm:p-8 text-center space-y-5">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <Wrench className="w-7 h-7" />
+          </div>
+          <div className="space-y-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-600 dark:text-emerald-400">
+              {siteConfig.copyrightBrand}
+            </p>
+            <h1 className="text-xl sm:text-2xl font-display font-extrabold text-slate-900 dark:text-white">
+              {siteConfig.maintenanceTitle || 'Scheduled Maintenance in Progress'}
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {siteConfig.maintenanceMessage}
+            </p>
+          </div>
+          <div className="pt-2 flex flex-col gap-2.5">
+            {siteConfig.supportEmail && (
+              <a
+                href={`mailto:${siteConfig.supportEmail}`}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-emerald-500" />
+                <span>{siteConfig.supportEmail}</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => navigateTo('admin')}
+              className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer pt-1"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Admin Login</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (route === 'privacy' || route === 'terms') {
-    return <LegalPage page={route} onNavigate={navigateTo} />;
+    return (
+      <LegalPage
+        page={route}
+        supportEmail={siteConfig.supportEmail}
+        onNavigate={navigateTo}
+      />
+    );
   }
 
   if (route === 'pay') {
     return <PayPage onBackHome={() => navigateTo('home')} />;
   }
+
+  const bannerToneClasses: Record<SiteConfig['bannerTone'], string> = {
+    emerald: 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white',
+    amber: 'bg-gradient-to-r from-amber-500 to-orange-600 text-white',
+    rose: 'bg-gradient-to-r from-rose-600 to-pink-600 text-white',
+    slate: 'bg-slate-900 text-slate-100 border-b border-slate-800',
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300">
@@ -293,6 +372,53 @@ export default function App() {
           style={{ width: `${scrollProgress}%` }}
         />
       </div>
+
+      {/* Live Top Announcement / Offer Banner (Admin Controlled) */}
+      {siteConfig.bannerEnabled && siteConfig.bannerText.trim() && !bannerDismissed && (
+        <div className={`relative z-[60] px-4 py-2 text-xs font-semibold ${bannerToneClasses[siteConfig.bannerTone]}`}>
+          <div className="max-w-7xl mx-auto flex items-center justify-center gap-2.5 pr-6 text-center flex-wrap">
+            <span>{siteConfig.bannerText}</span>
+            {siteConfig.bannerCtaAction === 'pro' && siteConfig.bannerCtaText.trim() && (
+              <button
+                type="button"
+                onClick={() => openPaymentModal('pro')}
+                className="px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition-colors cursor-pointer"
+              >
+                {siteConfig.bannerCtaText}
+              </button>
+            )}
+            {siteConfig.bannerCtaAction === 'generator' && siteConfig.bannerCtaText.trim() && (
+              <a
+                href="#payment-generator-form"
+                className="px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition-colors"
+              >
+                {siteConfig.bannerCtaText}
+              </a>
+            )}
+            {siteConfig.bannerCtaAction === 'url' &&
+              siteConfig.bannerCtaText.trim() &&
+              siteConfig.bannerCtaUrl.trim() && (
+                <a
+                  href={siteConfig.bannerCtaUrl.trim()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/20 hover:bg-white/30 text-white font-bold text-[11px] transition-colors"
+                >
+                  <span>{siteConfig.bannerCtaText}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setBannerDismissed(true)}
+            aria-label="Dismiss announcement"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/20 text-white/85 hover:text-white cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Dynamic Ambient Gradient glow for Hero background */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[550px] bg-radial from-emerald-500/10 via-teal-500/5 to-transparent pointer-events-none blur-3xl z-0" />
@@ -533,6 +659,7 @@ export default function App() {
               formData={formData}
               setFormData={setFormData}
               errors={errors}
+              bankTabEnabled={siteConfig.bankTabEnabled}
             />
           </div>
 
@@ -543,6 +670,8 @@ export default function App() {
               formData={formData}
               isValid={isValid}
               isPro={isPro}
+              merchantConfig={merchantConfig}
+              siteConfig={siteConfig}
               onOpenProCheckout={() => openPaymentModal('pro')}
               onOpenRestorePro={() => openPaymentModal('status')}
             />
@@ -565,6 +694,7 @@ export default function App() {
 
       {/* Footer */}
       <Footer
+        siteConfig={siteConfig}
         onOpenPro={() => openPaymentModal('pro')}
         onOpenRestorePro={() => openPaymentModal('status')}
         onOpenAdmin={() => navigateTo('admin')}
@@ -578,6 +708,7 @@ export default function App() {
         initialTab={paymentModalTab}
         isPro={isPro}
         merchantConfig={merchantConfig}
+        siteConfig={siteConfig}
         trackedUtr={trackedUtr}
         onClose={() => setPaymentModalOpen(false)}
         onUtrTracked={handleUtrTracked}
