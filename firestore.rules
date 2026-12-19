@@ -75,6 +75,7 @@ service cloud.firestore {
           'footerDescription', 'githubUrl', 'supportEmail', 'copyrightBrand', 'footerBadgeText',
           'bankTabEnabled', 'defaultQrThemeId', 'proLockedThemeIds',
           'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+          'seoTitle', 'seoDescription',
           'updatedAt'
         ])
         && data.keys().hasOnly([
@@ -84,6 +85,7 @@ service cloud.firestore {
           'footerDescription', 'githubUrl', 'supportEmail', 'copyrightBrand', 'footerBadgeText',
           'bankTabEnabled', 'defaultQrThemeId', 'proLockedThemeIds',
           'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+          'seoTitle', 'seoDescription',
           'updatedAt'
         ])
         && data.bannerEnabled is bool
@@ -122,6 +124,8 @@ service cloud.firestore {
         && data.maintenanceMode is bool
         && data.maintenanceTitle is string && data.maintenanceTitle.size() <= 100
         && data.maintenanceMessage is string && data.maintenanceMessage.size() <= 300
+        && data.seoTitle is string && data.seoTitle.size() >= 2 && data.seoTitle.size() <= 70
+        && data.seoDescription is string && data.seoDescription.size() >= 10 && data.seoDescription.size() <= 160
         && data.updatedAt is timestamp;
     }
 
@@ -130,9 +134,8 @@ service cloud.firestore {
         && data.keys().hasOnly(['utr', 'requestCode', 'purpose', 'amount', 'status', 'rejectionReason', 'createdAt', 'updatedAt'])
         && isValidUtr(data.utr) && data.utr == utr
         && isValidRequestCode(data.requestCode)
-        && data.purpose is string && (data.purpose == 'pro' || data.purpose == 'support')
+        && data.purpose is string && data.purpose == 'pro'
         && data.amount is number && data.amount >= 0 && data.amount <= 50000
-        && (data.purpose != 'support' || data.amount >= 10)
         && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
         && data.rejectionReason is string && data.rejectionReason.size() <= 200
         && data.createdAt is timestamp
@@ -152,9 +155,8 @@ service cloud.firestore {
         && isValidRequestCode(data.requestCode)
         && data.payerName is string && data.payerName.size() >= 2 && data.payerName.size() <= 80
         && data.contact is string && data.contact.size() >= 5 && data.contact.size() <= 100
-        && data.purpose is string && (data.purpose == 'pro' || data.purpose == 'support')
+        && data.purpose is string && data.purpose == 'pro'
         && data.amount is number && data.amount >= 0 && data.amount <= 50000
-        && (data.purpose != 'support' || data.amount >= 10)
         && isValidUpiId(data.upiIdPaidTo)
         && data.status is string && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
         && data.rejectionReason is string && data.rejectionReason.size() <= 200
@@ -204,6 +206,7 @@ service cloud.firestore {
             'footerDescription', 'githubUrl', 'supportEmail', 'copyrightBrand', 'footerBadgeText',
             'bankTabEnabled', 'defaultQrThemeId', 'proLockedThemeIds',
             'maintenanceMode', 'maintenanceTitle', 'maintenanceMessage',
+            'seoTitle', 'seoDescription',
             'updatedAt'
           ])
           && isAdmin()

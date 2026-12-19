@@ -69,6 +69,9 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   maintenanceTitle: 'Scheduled Maintenance in Progress',
   maintenanceMessage:
     'We are upgrading Exact Pay right now to serve you better. Please check back in a few minutes.',
+  seoTitle: 'Exact Pay',
+  seoDescription:
+    'Free UPI QR code & payment link generator. Create scannable UPI QR codes and shareable payment links instantly.',
 };
 
 // Regex patterns synchronized verbatim with firebase-blueprint.json & firestore.rules
@@ -302,6 +305,14 @@ function normalizeSiteConfig(data: Record<string, unknown>): SiteConfig {
       typeof data.maintenanceMessage === 'string'
         ? data.maintenanceMessage.slice(0, 300)
         : DEFAULT_SITE_CONFIG.maintenanceMessage,
+    seoTitle:
+      typeof data.seoTitle === 'string' && data.seoTitle.trim().length >= 2
+        ? data.seoTitle.trim().slice(0, 70)
+        : DEFAULT_SITE_CONFIG.seoTitle,
+    seoDescription:
+      typeof data.seoDescription === 'string' && data.seoDescription.trim().length >= 10
+        ? data.seoDescription.trim().slice(0, 160)
+        : DEFAULT_SITE_CONFIG.seoDescription,
     updatedAt: data.updatedAt,
   };
 }
@@ -334,6 +345,8 @@ export async function saveSiteConfig(input: SiteConfig): Promise<SiteConfig> {
   const footerBadgeText = input.footerBadgeText.trim().slice(0, 60);
   const maintenanceTitle = input.maintenanceTitle.trim().slice(0, 100);
   const maintenanceMessage = input.maintenanceMessage.trim().slice(0, 300);
+  const seoTitle = input.seoTitle.trim().slice(0, 70);
+  const seoDescription = input.seoDescription.trim().slice(0, 160);
 
   if (input.bannerEnabled && bannerText.length < 3) {
     throw new Error('Banner text must be at least 3 characters when banner is enabled.');
@@ -368,6 +381,12 @@ export async function saveSiteConfig(input: SiteConfig): Promise<SiteConfig> {
   if (input.maintenanceMode && maintenanceTitle.length < 3) {
     throw new Error('Maintenance title must be at least 3 characters.');
   }
+  if (seoTitle.length < 2) {
+    throw new Error('SEO title must be at least 2 characters.');
+  }
+  if (seoDescription.length < 10) {
+    throw new Error('SEO description must be at least 10 characters.');
+  }
 
   const proLockedThemeIds = Array.from(
     new Set(input.proLockedThemeIds.filter((id) => isValidThemeId(id)))
@@ -396,6 +415,8 @@ export async function saveSiteConfig(input: SiteConfig): Promise<SiteConfig> {
     maintenanceMode: Boolean(input.maintenanceMode),
     maintenanceTitle: maintenanceTitle || DEFAULT_SITE_CONFIG.maintenanceTitle,
     maintenanceMessage: maintenanceMessage || DEFAULT_SITE_CONFIG.maintenanceMessage,
+    seoTitle,
+    seoDescription,
     updatedAt: serverTimestamp(),
   };
 
@@ -441,9 +462,6 @@ export async function submitUtrPaymentRequest(
   }
   if (!Number.isFinite(amount) || amount < 1 || amount > 50000) {
     throw new Error('Please enter a valid payment amount.');
-  }
-  if (purpose === 'support' && amount < 10) {
-    throw new Error('Minimum support amount is ₹10.');
   }
   if (!UPI_ID_REGEX.test(upiIdPaidTo)) {
     throw new Error('Invalid merchant UPI ID.');

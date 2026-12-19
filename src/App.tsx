@@ -12,6 +12,8 @@ import UpiPaymentModal, { ModalTab } from './components/UpiPaymentModal';
 import AdminDashboard from './components/AdminDashboard';
 import LegalPage from './components/LegalPage';
 import PayPage from './components/PayPage';
+import PWAInstallButton from './components/PWAInstallButton';
+import OfflineIndicator from './components/OfflineIndicator';
 import {
   DEFAULT_MERCHANT_CONFIG,
   DEFAULT_SITE_CONFIG,
@@ -119,20 +121,37 @@ export default function App() {
     };
   }, []);
 
-  // Keep page title aligned with current view
+  // Keep page title & SEO meta tags aligned with current view and live Admin SEO settings
   useEffect(() => {
+    const baseTitle = siteConfig.seoTitle.trim() || 'Exact Pay';
+    const baseDescription =
+      siteConfig.seoDescription.trim() ||
+      'Free UPI QR code & payment link generator. Create scannable UPI QR codes and shareable payment links instantly.';
+
+    let pageTitle = baseTitle;
     if (route === 'privacy') {
-      document.title = 'Privacy Policy — Exact Pay';
+      pageTitle = 'Privacy Policy — Exact Pay';
     } else if (route === 'terms') {
-      document.title = 'Terms of Service — Exact Pay';
+      pageTitle = 'Terms of Service — Exact Pay';
     } else if (route === 'admin') {
-      document.title = 'Admin Console — Exact Pay';
+      pageTitle = 'Admin Console — Exact Pay';
     } else if (route === 'pay') {
-      document.title = 'Pay via Exact Pay';
-    } else {
-      document.title = 'Exact Pay';
+      pageTitle = 'Pay via Exact Pay';
     }
-  }, [route]);
+
+    document.title = pageTitle;
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    setMeta('meta[name="description"]', baseDescription);
+    setMeta('meta[property="og:title"]', pageTitle);
+    setMeta('meta[property="og:description"]', baseDescription);
+    setMeta('meta[name="twitter:title"]', pageTitle);
+    setMeta('meta[name="twitter:description"]', baseDescription);
+  }, [route, siteConfig.seoTitle, siteConfig.seoDescription]);
 
   // Load merchant UPI config, live site config, and verify any previously submitted UTR directly with Firestore
   useEffect(() => {
@@ -536,6 +555,8 @@ export default function App() {
               <span>{isPro ? 'Pro Active' : 'Go Pro'}</span>
             </button>
 
+            <PWAInstallButton variant="header" />
+
             <a
               href="#payment-generator-form"
               className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold px-5 py-2 rounded-full shadow-md shadow-emerald-500/20 hover:shadow-emerald-500/35 transition-all duration-300 text-xs tracking-wide flex items-center gap-1 whitespace-nowrap"
@@ -614,6 +635,8 @@ export default function App() {
                 <span>Restore Pro</span>
               </button>
             </div>
+
+            <PWAInstallButton variant="mobile" onAction={() => setMobileMenuOpen(false)} />
 
             <a
               href="#payment-generator-form"
@@ -714,6 +737,9 @@ export default function App() {
         onUtrTracked={handleUtrTracked}
         onProApproved={handleProApproved}
       />
+
+      {/* Offline Connectivity Indicator */}
+      <OfflineIndicator />
 
     </div>
   );

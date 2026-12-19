@@ -443,9 +443,7 @@ export default function UpiPaymentModal({
                     <div>
                       <p className="text-sm font-extrabold text-slate-900 dark:text-white">
                         {liveRecord.status === 'approved'
-                          ? liveRecord.purpose === 'pro'
-                            ? 'Approved — Pro Unlocked!'
-                            : 'Approved — Thank You!'
+                          ? 'Approved — Pro Unlocked!'
                           : liveRecord.status === 'pending'
                           ? 'Pending Admin Verification'
                           : 'Request Rejected'}
@@ -490,7 +488,7 @@ export default function UpiPaymentModal({
                       Type
                     </span>
                     <span className="font-bold text-slate-800 dark:text-slate-100 uppercase">
-                      {liveRecord.purpose === 'pro' ? 'Exact Pay Pro' : 'Support Tip'}
+                      Exact Pay Pro
                     </span>
                   </div>
                   <div>
@@ -516,9 +514,7 @@ export default function UpiPaymentModal({
                     onClick={onClose}
                     className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold cursor-pointer shadow-md shadow-emerald-500/20"
                   >
-                    {liveRecord.purpose === 'pro'
-                      ? 'Start Using Pro Features →'
-                      : 'Done'}
+                    Start Using Pro Features →
                   </button>
                 )}
               </div>

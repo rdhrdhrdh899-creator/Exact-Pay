@@ -9,7 +9,7 @@ interface LegalPageProps {
   onNavigate: (page: 'home' | LegalPageType) => void;
 }
 
-const DEFAULT_activeSupportEmail = 'rdhrdhrdh89.9@gmail.com';
+const DEFAULT_SUPPORT_EMAIL = 'rdhrdhrdh89.9@gmail.com';
 const SITE_URL = 'https://exact-pay.vercel.app';
 
 export default function LegalPage({
@@ -199,10 +199,10 @@ export default function LegalPage({
                 <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   Submitted payment verification records are protected by Firebase Firestore security rules and retained only as long as necessary to verify payments and maintain Pro access records. You may request access to, correction of, or deletion of any UTR verification record you submitted by emailing{' '}
                   <a
-                    href={`mailto:${SUPPORT_EMAIL}`}
+                    href={`mailto:${activeSupportEmail}`}
                     className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
                   >
-                    {SUPPORT_EMAIL}
+                    {activeSupportEmail}
                   </a>
                   .
                 </p>
@@ -262,10 +262,10 @@ export default function LegalPage({
                 <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed">
                   We may update these Terms of Service or our Privacy Policy from time to time by posting the revised version on this site. For support or legal inquiries, contact{' '}
                   <a
-                    href={`mailto:${SUPPORT_EMAIL}`}
+                    href={`mailto:${activeSupportEmail}`}
                     className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline"
                   >
-                    {SUPPORT_EMAIL}
+                    {activeSupportEmail}
                   </a>
                   .
                 </p>
@@ -280,10 +280,10 @@ export default function LegalPage({
               <span>
                 Contact:{' '}
                 <a
-                  href={`mailto:${SUPPORT_EMAIL}`}
+                  href={`mailto:${activeSupportEmail}`}
                   className="font-semibold text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400"
                 >
-                  {SUPPORT_EMAIL}
+                  {activeSupportEmail}
                 </a>
               </span>
             </div>

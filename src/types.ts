@@ -31,7 +31,7 @@ export interface QRTheme {
   isPro?: boolean;
 }
 
-export type PaymentPurpose = 'pro' | 'support';
+export type PaymentPurpose = 'pro';
 
 export type PaymentStatus = 'pending' | 'approved' | 'rejected';
 
@@ -74,6 +74,9 @@ export interface SiteConfig {
   maintenanceMode: boolean;
   maintenanceTitle: string;
   maintenanceMessage: string;
+  // 15. Live SEO Meta Control
+  seoTitle: string;
+  seoDescription: string;
   updatedAt?: unknown;
 }
 

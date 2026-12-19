@@ -166,6 +166,18 @@
           "maxLength": 300,
           "description": "Explanation message displayed on the maintenance screen"
         },
+        "seoTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 70,
+          "description": "Dynamic HTML page title and OpenGraph/Twitter title for SEO"
+        },
+        "seoDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 160,
+          "description": "Dynamic meta description and OpenGraph/Twitter description for SEO"
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time",
@@ -195,6 +207,8 @@
         "maintenanceMode",
         "maintenanceTitle",
         "maintenanceMessage",
+        "seoTitle",
+        "seoDescription",
         "updatedAt"
       ]
     },
@@ -219,8 +233,8 @@
         },
         "purpose": {
           "type": "string",
-          "enum": ["pro", "support"],
-          "description": "Payment purpose"
+          "enum": ["pro"],
+          "description": "Payment purpose (Pro unlock only)"
         },
         "amount": {
           "type": "number",
@@ -282,8 +296,8 @@
         },
         "purpose": {
           "type": "string",
-          "enum": ["pro", "support"],
-          "description": "Payment purpose"
+          "enum": ["pro"],
+          "description": "Payment purpose (Pro unlock only)"
         },
         "amount": {
           "type": "number",

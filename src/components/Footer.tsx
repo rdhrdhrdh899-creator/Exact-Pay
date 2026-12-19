@@ -1,5 +1,6 @@
 import { Shield, Sparkles, Github, Crown, Lock, RotateCcw } from 'lucide-react';
 import { SiteConfig } from '../types';
+import PWAInstallButton from './PWAInstallButton';
 
 interface FooterProps {
   siteConfig: SiteConfig;
@@ -106,6 +107,7 @@ export default function Footer({
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Restore Pro (UTR)</span>
               </button>
+              <PWAInstallButton variant="footer" />
               {siteConfig.githubUrl.trim() && (
                 <a
                   href={siteConfig.githubUrl.trim()}
