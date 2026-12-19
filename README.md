@@ -20,6 +20,7 @@
 - **Light / Dark theme toggle** — bright light look (default) or the original deep-violet dark look, with smooth transitions and `localStorage` persistence.
 - **Content sections** — Why UPIPE (6 feature cards), How to Generate (3 steps), FAQ accordion, footer.
 - **Fully mobile responsive** with smooth scroll-triggered animations.
+- **About Developer** This website is developed by Dinesh Padoliya
 
 ## 🛠️ Tech Stack
 
