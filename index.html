@@ -5,6 +5,19 @@
     <meta name="google-site-verification" content="IpxgblLIvv11vvk2jcqQ7sT9rqK3ZiMQlteQhTzNfaY" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#d4ff00" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('theme');
+          var isDark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var root = document.documentElement;
+          root.classList.toggle('dark', isDark);
+          root.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
